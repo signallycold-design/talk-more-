@@ -517,18 +517,25 @@
     }
 
     function subscribeInbox(uid) {
-      if (unsubscribeThreads) unsubscribeThreads();
-      const ref = collection(db, "users", uid, "threads");
-      unsubscribeThreads = onSnapshot(ref, (snap) => {
-        threadsMap.clear();
-        snap.forEach((d) => {
-          const data = d.data();
-          const updatedAtMs = data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now();
-          threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs });
-        });
-        renderThreads();
+  if (unsubscribeThreads) unsubscribeThreads();
+  const ref = collection(db, "users", uid, "threads");
+  unsubscribeThreads = onSnapshot(
+    ref,
+    (snap) => {
+      threadsMap.clear();
+      snap.forEach((d) => {
+        const data = d.data();
+        const updatedAtMs = data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now();
+        threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs });
       });
+      renderThreads();
+    },
+    (err) => {
+      showStatus(chatStatus, "Inbox error: " + (err?.message || "permission denied"));
     }
+  );
+}
+
 
     async function upsertThread(ownerUid, peerUid, patch) {
       await setDoc(doc(db, "users", ownerUid, "threads", peerUid), {
