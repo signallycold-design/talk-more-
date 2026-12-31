@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#09070A" />
+  <title>TALK MORE</title>
+  <style>
+    :root {
+      --bg: #09070A;
+      --crimson: #D9264B;
+      --crimson-bright: #F43F5E;
+      --crimson-soft: rgba(217, 38, 75, 0.18);
+      --crimson-border: rgba(244, 63, 94, 0.45);
+      --glass: rgba(24, 18, 26, 0.84);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #F8F5F7;
+      --muted: #9A8C96;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #220a16 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 20px;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      margin: 0;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(14px);
+    }
+
+    input {
+      width: 100%;
+      background: rgba(9, 7, 10, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: var(--crimson-bright); }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--crimson);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.ghost {
+      background: transparent;
+      color: var(--crimson-bright);
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button.icon-btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+
+    .status {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      color: var(--text);
+    }
+
+    /* Main App Shell */
+    .app-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title { font-size: 26px; font-weight: 700; margin: 0; }
+
+    .id-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .tiny { font-size: 10px; letter-spacing: 1.5px; color: var(--crimson-bright); font-weight: 700; }
+    .talk-id { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; }
+
+    .peer-header {
+      font-size: 13px;
+      color: var(--crimson-bright);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .messages {
+      flex: 1;
+      min-height: 260px;
+      max-height: 48vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .bubble.mine {
+      align-self: flex-end;
+      background: var(--crimson);
+    }
+    .bubble.theirs {
+      align-self: flex-start;
+      background: var(--glass);
+      border: 1px solid var(--border);
+    }
+
+    /* Floating 5-Tab Dock */
+    .dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: 616px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .dock button {
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 20px;
+    }
+    .dock button.active {
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      color: var(--text);
+    }
+
+    .sig {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-wrap">
+    <div>
+      <h1 class="brand">TALK MORE</h1>
+      <p id="authSubtitle" class="muted">Sign in to chat</p>
+    </div>
+
+    <div class="card">
+      <div id="authStatus" class="status hidden"></div>
+      <input id="nameInput" class="hidden" type="text" placeholder="Display name" autocomplete="name" />
+      <input id="emailInput" type="email" placeholder="Email" autocomplete="email" />
+      <input id="passwordInput" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" />
+      <button id="authSubmitBtn">Sign In</button>
+      <button id="authToggleBtn" class="ghost">New here? Create account</button>
+    </div>
+
+    <p class="sig">crafted by Venny</p>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <section id="appView" class="app-wrap hidden">
+    <div class="topbar">
+      <div>
+        <h2 id="tabTitle" class="title">Chats</h2>
+        <p id="userNameLabel" class="muted"></p>
+      </div>
+      <button id="logoutBtn" class="icon-btn">Log out</button>
+    </div>
+
+    <!-- CHATS TAB -->
+    <div id="chatsPanel" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+      <div class="id-banner">
+        <div>
+          <div class="tiny">YOUR TALK ID</div>
+          <div id="myTalkId" class="talk-id">TM--------</div>
+        </div>
+        <button id="copyIdBtn" class="icon-btn">Copy</button>
+      </div>
+
+      <div class="row">
+        <input id="lookupInput" type="text" placeholder="Friend's Talk ID (e.g. TM-12345678)" autocapitalize="characters" />
+        <button id="openChatBtn">Open</button>
+      </div>
+
+      <div id="chatStatus" class="status hidden"></div>
+
+      <div id="activeChatWrap" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+        <div id="peerHeader" class="peer-header"></div>
+        <div id="messagesList" class="messages"></div>
+        <form id="composerForm" class="row">
+          <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <div id="emptyChatCard" class="card">
+        <strong>Start a 1-on-1 chat</strong>
+        <p class="muted">Enter a friend's Talk ID above to open a live thread.</p>
+      </div>
+    </div>
+
+    <!-- OTHER TABS -->
+    <div id="placeholderPanel" class="card hidden">
+      <strong id="placeholderTitle"></strong>
+      <p id="placeholderDesc" class="muted"></p>
+    </div>
+  </section>
+
+  <!-- FLOATING 5-TAB BAR -->
+  <nav id="dock" class="dock hidden">
+    <button class="active" data-tab="Chats">Chats</button>
+    <button data-tab="Calls">Calls</button>
+    <button data-tab="Updates">Updates</button>
+    <button data-tab="Games">Games</button>
+    <button data-tab="Community">Community</button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      addDoc,
+      onSnapshot,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDL1sC5AZ_LnUx-9htf5vpNbxLKTepWWco",
+      authDomain: "talk-more-ebca4.firebaseapp.com",
+      projectId: "talk-more-ebca4",
+      storageBucket: "talk-more-ebca4.firebasestorage.app",
+      messagingSenderId: "892407996385",
+      appId: "1:892407996385:web:74e3984769b5357d683ca0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Elements
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const dock = document.getElementById("dock");
+
+    const authSubtitle = document.getElementById("authSubtitle");
+    const authStatus = document.getElementById("authStatus");
+    const nameInput = document.getElementById("nameInput");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authToggleBtn = document.getElementById("authToggleBtn");
+
+    const tabTitle = document.getElementById("tabTitle");
+    const userNameLabel = document.getElementById("userNameLabel");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const myTalkIdEl = document.getElementById("myTalkId");
+    const copyIdBtn = document.getElementById("copyIdBtn");
+
+    const chatsPanel = document.getElementById("chatsPanel");
+    const placeholderPanel = document.getElementById("placeholderPanel");
+    const placeholderTitle = document.getElementById("placeholderTitle");
+    const placeholderDesc = document.getElementById("placeholderDesc");
+
+    const lookupInput = document.getElementById("lookupInput");
+    const openChatBtn = document.getElementById("openChatBtn");
+    const chatStatus = document.getElementById("chatStatus");
+    const activeChatWrap = document.getElementById("activeChatWrap");
+    const emptyChatCard = document.getElementById("emptyChatCard");
+    const peerHeader = document.getElementById("peerHeader");
+    const messagesList = document.getElementById("messagesList");
+    const composerForm = document.getElementById("composerForm");
+    const messageInput = document.getElementById("messageInput");
+
+    let isSignUp = false;
+    let currentProfile = null;
+    let activePeer = null;
+    let unsubscribeMessages = null;
+
+    function makeTalkId() {
+      return "TM-" + Math.floor(10000000 + Math.random() * 90000000);
+    }
+
+    function roomIdFor(uidA, uidB) {
+      return [uidA, uidB].sort().join("_");
+    }
+
+    function showStatus(el, msg) {
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    // Auth mode toggle
+    authToggleBtn.addEventListener("click", () => {
+      isSignUp = !isSignUp;
+      nameInput.classList.toggle("hidden", !isSignUp);
+      authSubtitle.textContent = isSignUp ? "Create account & claim Talk ID" : "Sign in to chat";
+      authSubmitBtn.textContent = isSignUp ? "Sign Up" : "Sign In";
+      authToggleBtn.textContent = isSignUp ? "Have an account? Sign in" : "New here? Create account";
+      showStatus(authStatus, "");
+    });
+
+    // Sign in / Sign up
+    authSubmitBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const displayName = nameInput.value.trim() || "Talker";
+
+      if (!email || password.length < 6) {
+        showStatus(authStatus, "Enter a valid email and a password of at least 6 characters.");
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      showStatus(authStatus, "");
+
+      try {
+        if (isSignUp) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const talkId = makeTalkId();
+          await setDoc(doc(db, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            email: email.toLowerCase(),
+            displayName,
+            talkId,
+            createdAt: serverTimestamp()
+          });
+          await sendEmailVerification(cred.user);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        showStatus(authStatus, err?.message || "Authentication failed.");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    // Auth state listener
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        currentProfile = null;
+        activePeer = null;
+        authView.classList.remove("hidden");
+        appView.classList.add("hidden");
+        dock.classList.add("hidden");
+        return;
+      }
+
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        currentProfile = snap.data();
+      } else {
+        currentProfile = {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: "Talker",
+          talkId: makeTalkId()
+        };
+        await setDoc(ref, { ...currentProfile, createdAt: serverTimestamp() });
+      }
+
+      userNameLabel.textContent = currentProfile.displayName;
+      myTalkIdEl.textContent = currentProfile.talkId;
+
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      dock.classList.remove("hidden");
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+
+    copyIdBtn.addEventListener("click", async () => {
+      if (!currentProfile) return;
+      try {
+        await navigator.clipboard.writeText(currentProfile.talkId);
+        copyIdBtn.textContent = "Copied!";
+        setTimeout(() => (copyIdBtn.textContent = "Copy"), 1500);
+      } catch {
+        showStatus(chatStatus, "Your Talk ID: " + currentProfile.talkId);
+      }
+    });
+
+    // Lookup peer by Talk ID
+    openChatBtn.addEventListener("click", async () => {
+      if (!currentProfile) return;
+      const cleanId = lookupInput.value.trim().toUpperCase();
+      if (!cleanId) {
+        showStatus(chatStatus, "Enter a Talk ID (e.g. TM-12345678).");
+        return;
+      }
+
+      showStatus(chatStatus, "");
+      openChatBtn.disabled = true;
+
+      try {
+        const q = query(collection(db, "users"), where("talkId", "==", cleanId));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          showStatus(chatStatus, "No user found with that Talk ID.");
+          return;
+        }
+
+        activePeer = snap.docs[0].data();
+        peerHeader.textContent = `Chatting with ${activePeer.displayName} (${activePeer.talkId})`;
+        emptyChatCard.classList.add("hidden");
+        activeChatWrap.classList.remove("hidden");
+
+        if (unsubscribeMessages) unsubscribeMessages();
+        const room = roomIdFor(currentProfile.uid, activePeer.uid);
+        const msgQuery = query(collection(db, "chats", room, "messages"), orderBy("createdAt", "asc"));
+
+        unsubscribeMessages = onSnapshot(
+          msgQuery,
+          (msgSnap) => {
+            messagesList.innerHTML = "";
+            msgSnap.forEach((docSnap) => {
+              const data = docSnap.data();
+              const div = document.createElement("div");
+              div.className = "bubble " + (data.senderId === currentProfile.uid ? "mine" : "theirs");
+              div.textContent = data.text || "";
+              messagesList.appendChild(div);
+            });
+            messagesList.scrollTop = messagesList.scrollHeight;
+          },
+          (err) => showStatus(chatStatus, err?.message || "Failed to load messages.")
+        );
+      } catch (err) {
+        showStatus(chatStatus, err?.message || "Could not search Talk ID.");
+      } finally {
+        openChatBtn.disabled = false;
+      }
+    });
+
+    // Send message
+    composerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentProfile || !activePeer) return;
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      messageInput.value = "";
+      const room = roomIdFor(currentProfile.uid, activePeer.uid);
+
+      try {
+        await addDoc(collection(db, "chats", room, "messages"), {
+          senderId: currentProfile.uid,
+          receiverId: activePeer.uid,
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        showStatus(chatStatus, err?.message || "Message failed to send.");
+      }
+    });
+
+    // Tab switching
+    dock.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        tabTitle.textContent = tab;
+        dock.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+
+        if (tab === "Chats") {
+          chatsPanel.classList.remove("hidden");
+          placeholderPanel.classList.add("hidden");
+        } else {
+          chatsPanel.classList.add("hidden");
+          placeholderPanel.classList.remove("hidden");
+          placeholderTitle.textContent = tab;
+          placeholderDesc.textContent =
+            tab === "Games"
+              ? "Ready to add mini-games once Auth and Chats are verified."
+              : "Connected to talk-more-ebca4. Ready for the next milestone.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
