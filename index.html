@@ -643,7 +643,9 @@
     const endCallBtn = document.getElementById("endCallBtn");
 
     const rtcConfig = {
-      iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }]
+      iceServers: [
+        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
+      ]
     };
 
     let isSignUp = false;
@@ -658,6 +660,8 @@
     let unsubscribeEchoes = null;
     let pc = null, localStream = null, activeCallId = null, incomingCallDoc = null;
     let unsubscribeIncoming = null, unsubscribeCallDoc = null, unsubscribeCandidates = null;
+    let pendingIceCandidates = [];
+    let remoteDescriptionReady = false;
 
     const makeTalkId = () => "TM-" + Math.floor(10000000 + Math.random() * 90000000);
     const roomIdFor = (a, b) => [a, b].sort().join("_");
@@ -990,8 +994,34 @@
       }
     });
 
-    /* WebRTC Call Signaling */
+    /* WebRTC Call Signaling with ICE Buffering & Diagnostics */
+    async function flushPendingIce() {
+      if (!pc || !remoteDescriptionReady) return;
+      while (pendingIceCandidates.length > 0) {
+        const candidate = pendingIceCandidates.shift();
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch {}
+      }
+    }
+
+    function attachCallDiagnostics() {
+      if (!pc) return;
+      pc.onconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.connectionState === "connected") callStatusLabel.textContent = "LIVE MEDIA";
+        if (pc.connectionState === "failed") callStatusLabel.textContent = "NETWORK BLOCKED (TURN NEEDED)";
+        if (pc.connectionState === "disconnected") callStatusLabel.textContent = "RECONNECTING...";
+      };
+      pc.oniceconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.iceConnectionState === "failed") callStatusLabel.textContent = "NO DIRECT ROUTE";
+      };
+    }
+
     async function setupMedia(isVideo) {
+      pendingIceCandidates = [];
+      remoteDescriptionReady = false;
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
       localVideo.srcObject = localStream;
       localVideo.classList.toggle("hidden", !isVideo);
@@ -1002,7 +1032,16 @@
       localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
       const remoteStream = new MediaStream();
       remoteVideo.srcObject = remoteStream;
-      pc.ontrack = (e) => e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
+      pc.ontrack = (e) => {
+        const stream = e.streams && e.streams[0] ? e.streams[0] : null;
+        if (stream) {
+          remoteVideo.srcObject = stream;
+        } else {
+          remoteStream.addTrack(e.track);
+        }
+        remoteVideo.play().catch(() => {});
+        callStatusLabel.textContent = "LIVE MEDIA";
+      };
     }
 
     async function startCall(peer, isVideo) {
@@ -1015,6 +1054,7 @@
         await setupMedia(isVideo);
         const callRef = doc(collection(db, "calls"));
         activeCallId = callRef.id;
+        attachCallDiagnostics();
         const offerCandidates = collection(callRef, "offerCandidates");
         const answerCandidates = collection(callRef, "answerCandidates");
 
@@ -1038,6 +1078,8 @@
           if (!data) return endCall(false);
           if (pc && !pc.currentRemoteDescription && data.answer) {
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            remoteDescriptionReady = true;
+            await flushPendingIce();
             callStatusLabel.textContent = "CONNECTED";
           }
           if (data.status === "ended" || data.status === "declined") endCall(false);
@@ -1045,7 +1087,13 @@
 
         unsubscribeCandidates = onSnapshot(answerCandidates, (snap) => {
           snap.docChanges().forEach((c) => {
-            if (c.type === "added" && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {});
+            if (c.type !== "added") return;
+            const cand = c.doc.data();
+            if (!pc || !remoteDescriptionReady) {
+              pendingIceCandidates.push(cand);
+            } else {
+              pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            }
           });
         });
       } catch (err) {
@@ -1082,21 +1130,32 @@
 
       try {
         await setupMedia(Boolean(d.isVideo));
+        attachCallDiagnostics();
         const offerCandidates = collection(callRef, "offerCandidates");
         const answerCandidates = collection(callRef, "answerCandidates");
         pc.onicecandidate = (e) => e.candidate && addDoc(answerCandidates, e.candidate.toJSON());
 
         await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+        remoteDescriptionReady = true;
+        await flushPendingIce();
+
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         await updateDoc(callRef, { answer: { type: answer.type, sdp: answer.sdp }, status: "connected" });
+        callStatusLabel.textContent = "CONNECTED";
 
         unsubscribeCallDoc = onSnapshot(callRef, (snap) => {
           if (!snap.exists() || snap.data()?.status === "ended") endCall(false);
         });
         unsubscribeCandidates = onSnapshot(offerCandidates, (snap) => {
           snap.docChanges().forEach((c) => {
-            if (c.type === "added" && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {});
+            if (c.type !== "added") return;
+            const cand = c.doc.data();
+            if (!pc || !remoteDescriptionReady) {
+              pendingIceCandidates.push(cand);
+            } else {
+              pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            }
           });
         });
       } catch (err) {
@@ -1119,6 +1178,8 @@
       if (unsubscribeCandidates) { unsubscribeCandidates(); unsubscribeCandidates = null; }
       if (pc) { pc.close(); pc = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      pendingIceCandidates = [];
+      remoteDescriptionReady = false;
       localVideo.srcObject = null; remoteVideo.srcObject = null;
       activeCallId = null;
       callOverlay.classList.add("hidden");
