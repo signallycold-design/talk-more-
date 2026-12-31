@@ -381,6 +381,20 @@
       </form>
     </div>
 
+    <!-- UPDATES TAB -->
+    <div id="updatesPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <form id="updateForm" class="card" style="padding:14px; gap:10px;">
+        <div class="tiny">SHARE AN UPDATE</div>
+        <input id="updateInput" type="text" maxlength="160" placeholder="What's on your mind?" autocomplete="off" />
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" style="padding:9px 18px; font-size:13px;">Post</button>
+        </div>
+      </form>
+
+      <div class="section-label">Recent Updates</div>
+      <div id="updatesList" class="chat-list"></div>
+    </div>
+
     <!-- OTHER TABS -->
     <div id="placeholderPanel" class="card hidden">
       <strong id="placeholderTitle"></strong>
@@ -458,6 +472,10 @@
 
     const inboxWrap = document.getElementById("inboxWrap");
     const threadWrap = document.getElementById("threadWrap");
+    const updatesPanel = document.getElementById("updatesPanel");
+    const updateForm = document.getElementById("updateForm");
+    const updateInput = document.getElementById("updateInput");
+    const updatesList = document.getElementById("updatesList");
     const placeholderPanel = document.getElementById("placeholderPanel");
     const placeholderTitle = document.getElementById("placeholderTitle");
     const placeholderDesc = document.getElementById("placeholderDesc");
@@ -483,6 +501,7 @@
     let threadsMap = new Map();
     let unsubscribeMessages = null;
     let unsubscribeThreads = null;
+    let unsubscribeUpdates = null;
 
     const makeTalkId = () => "TM-" + Math.floor(10000000 + Math.random() * 90000000);
     const roomIdFor = (a, b) => [a, b].sort().join("_");
@@ -597,6 +616,70 @@
       );
     }
 
+    function subscribeUpdates() {
+      if (unsubscribeUpdates) unsubscribeUpdates();
+      const q = query(collection(db, "updates"), orderBy("createdAt", "desc"));
+      unsubscribeUpdates = onSnapshot(
+        q,
+        (snap) => {
+          updatesList.innerHTML = "";
+          if (snap.empty) {
+            updatesList.innerHTML = `<div class="card"><strong style="font-size:14px;">No updates yet</strong><p class="muted">Be the first to post a status above.</p></div>`;
+            return;
+          }
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            const ms = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now();
+            const isMine = d.uid === currentProfile?.uid;
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.padding = "14px";
+            card.innerHTML = `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                  <div class="avatar" style="width:36px;height:36px;font-size:12px;">${initials(d.displayName)}</div>
+                  <div style="min-width:0;">
+                    <div class="row-title">${escapeHtml(d.displayName || "Talker")}</div>
+                    <div class="tiny">${escapeHtml(d.talkId || "")} · ${formatTime(ms)}</div>
+                  </div>
+                </div>
+                ${isMine ? `<button type="button" class="pin-btn del-update">Delete</button>` : ""}
+              </div>
+              <div style="font-size:14px; line-height:1.45; margin-top:2px;">${escapeHtml(d.text || "")}</div>
+            `;
+            if (isMine) {
+              card.querySelector(".del-update").addEventListener("click", async () => {
+                await deleteDoc(doc(db, "updates", docSnap.id));
+              });
+            }
+            updatesList.appendChild(card);
+          });
+        },
+        (err) => {
+          updatesList.innerHTML = `<div class="status">Updates error: ${escapeHtml(err?.message || "permission denied")}</div>`;
+        }
+      );
+    }
+
+    updateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentProfile) return;
+      const text = updateInput.value.trim();
+      if (!text) return;
+      updateInput.value = "";
+      try {
+        await addDoc(collection(db, "updates"), {
+          uid: currentProfile.uid,
+          displayName: currentProfile.displayName,
+          talkId: currentProfile.talkId,
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        updatesList.insertAdjacentHTML("afterbegin", `<div class="status">${escapeHtml(err?.message || "Could not post update.")}</div>`);
+      }
+    });
+
     async function upsertThread(ownerUid, peerUid, patch) {
       await setDoc(doc(db, "users", ownerUid, "threads", peerUid), {
         ...patch,
@@ -623,6 +706,7 @@
       topbar.classList.add("hidden");
       appView.classList.add("in-thread");
       inboxWrap.classList.add("hidden");
+      updatesPanel.classList.add("hidden");
       placeholderPanel.classList.add("hidden");
       threadWrap.classList.remove("hidden");
       dock.classList.add("hidden");
@@ -643,7 +727,6 @@
           const msgId = docSnap.id;
           const isMine = d.senderId === currentProfile.uid;
 
-          // Mark incoming unread messages as seen
           if (!isMine && !d.seen) {
             updateDoc(doc(db, "chats", room, "messages", msgId), {
               seen: true,
@@ -765,6 +848,7 @@
       if (!user) {
         if (unsubscribeMessages) unsubscribeMessages();
         if (unsubscribeThreads) unsubscribeThreads();
+        if (unsubscribeUpdates) unsubscribeUpdates();
         currentProfile = null; activePeer = null; threadsMap.clear();
         authView.classList.remove("hidden");
         appView.classList.add("hidden");
@@ -785,6 +869,7 @@
       appView.classList.remove("hidden");
       dock.classList.remove("hidden");
       subscribeInbox(user.uid);
+      subscribeUpdates();
     });
 
     logoutBtn.addEventListener("click", () => signOut(auth));
@@ -872,9 +957,11 @@
         });
         threadWrap.classList.add("hidden");
         const isChats = tab === "Chats";
+        const isUpdates = tab === "Updates";
         inboxWrap.classList.toggle("hidden", !isChats);
-        placeholderPanel.classList.toggle("hidden", isChats);
-        if (!isChats) {
+        updatesPanel.classList.toggle("hidden", !isUpdates);
+        placeholderPanel.classList.toggle("hidden", isChats || isUpdates);
+        if (!isChats && !isUpdates) {
           placeholderTitle.textContent = tab;
           placeholderDesc.textContent = tab === "Games"
             ? "Ready for mini-games once multi-chat is verified."
