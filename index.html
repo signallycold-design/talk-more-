@@ -90,7 +90,7 @@
     .auth-wrap, .app-wrap, .dock { position: relative; z-index: 2; }
     .hidden { display: none !important; }
 
-    .glass-surface, .card, .id-banner, .search-shell, .pinned-card, .chat-row, .thread-bar {
+    .glass-surface, .card, .id-banner, .search-shell, .pinned-card, .chat-row, .thread-bar, .echo-card {
       position: relative;
       background: linear-gradient(165deg, rgba(255, 225, 234, 0.09) 0%, var(--glass-surface) 38%, rgba(12, 5, 9, 0.76) 100%);
       border: 1px solid var(--rim-subtle);
@@ -113,12 +113,12 @@
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
     .card { border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 
-    input {
+    input, select {
       width: 100%; background: rgba(11, 5, 9, 0.62);
       border: 1px solid rgba(255, 200, 215, 0.16); border-radius: 18px;
       padding: 13px 15px; color: var(--text); font-size: 15px; outline: none;
     }
-    input:focus { border-color: rgba(255, 95, 132, 0.72); }
+    input:focus, select:focus { border-color: rgba(255, 95, 132, 0.72); }
 
     button {
       border: 1px solid rgba(255, 190, 208, 0.28); border-radius: 999px;
@@ -234,7 +234,7 @@
     .msg-group.theirs { align-items: flex-start; }
 
     .bubble {
-      max-width: 80%; padding: 10px 14px; border-radius: 19px;
+      max-width: 82%; padding: 10px 14px; border-radius: 19px;
       font-size: 14px; line-height: 1.4; word-wrap: break-word; cursor: pointer;
     }
     .bubble.mine {
@@ -253,14 +253,57 @@
     .ticks.seen { color: var(--seen); }
     .edited-tag { font-style: italic; opacity: 0.8; }
 
-    .msg-actions {
-      display: flex; gap: 6px; padding: 2px 4px;
+    .media-img, .media-vid {
+      width: 100%; max-height: 260px; object-fit: cover;
+      border-radius: 14px; margin-bottom: 6px; display: block;
     }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 12px; margin-bottom: 6px;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 215, 226, 0.24);
+      color: #fff; text-decoration: none; font-size: 12px; font-weight: 600;
+    }
+    .attach-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 12px; border-radius: 14px; font-size: 12px;
+      background: rgba(255, 77, 109, 0.16); border: 1px solid rgba(255, 130, 158, 0.34);
+    }
+
+    .msg-actions { display: flex; gap: 6px; padding: 2px 4px; }
     .msg-actions button {
       padding: 4px 10px; font-size: 11px; font-weight: 600;
       background: rgba(255,255,255,0.1); border: 1px solid var(--rim-subtle); box-shadow: none;
     }
     .msg-actions button.del { color: #ff8fa6; border-color: rgba(255, 77, 109, 0.35); }
+
+    /* Echoes Floating Glass Swipe Deck */
+    .echo-deck {
+      display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 8px 4px 16px; -webkit-overflow-scrolling: touch;
+    }
+    .echo-deck::-webkit-scrollbar { display: none; }
+    .echo-card {
+      flex: 0 0 84%; scroll-snap-align: center;
+      border-radius: 28px; padding: 16px; min-height: 360px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .echo-media-img, .echo-media-vid {
+      width: 100%; height: 210px; object-fit: cover; border-radius: 18px; display: block;
+    }
+    .audience-pill {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(255, 77, 109, 0.2); border: 1px solid rgba(255, 150, 175, 0.32);
+      color: #ffb3c4;
+    }
+    .reaction-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .react-btn {
+      padding: 6px 11px; font-size: 12px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--rim-subtle); box-shadow: none;
+    }
+    .react-btn.active {
+      background: rgba(255, 77, 109, 0.32); border-color: rgba(255, 140, 165, 0.65);
+    }
 
     /* 3D Specular Dock */
     .dock {
@@ -375,24 +418,42 @@
 
       <div id="messagesList" class="messages"></div>
 
+      <div id="chatAttachPill" class="attach-pill hidden">
+        <span id="chatAttachLabel"></span>
+        <button type="button" id="clearChatAttachBtn" class="pin-btn">Remove</button>
+      </div>
+
       <form id="composerForm" class="search-shell">
+        <input id="chatFileInput" type="file" class="hidden" />
+        <button type="button" id="chatAttachBtn" class="icon-btn" title="Attach file or media">+</button>
         <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" />
         <button type="submit">Send</button>
       </form>
     </div>
 
-    <!-- UPDATES TAB -->
-    <div id="updatesPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-      <form id="updateForm" class="card" style="padding:14px; gap:10px;">
-        <div class="tiny">SHARE AN UPDATE</div>
-        <input id="updateInput" type="text" maxlength="160" placeholder="What's on your mind?" autocomplete="off" />
-        <div style="display:flex; justify-content:flex-end;">
+    <!-- ECHOES TAB -->
+    <div id="echoesPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <form id="echoForm" class="card" style="padding:14px; gap:10px;">
+        <div class="tiny">DROP AN ECHO</div>
+        <input id="echoInput" type="text" maxlength="180" placeholder="Share a thought, photo, or clip..." autocomplete="off" />
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="echoAudience" style="flex:1; min-width:140px; padding:10px 12px; font-size:13px;">
+            <option value="everyone">Audience: Everyone</option>
+            <option value="chats">Audience: My Chats</option>
+            <option value="only_me">Audience: Only Me</option>
+          </select>
+          <input id="echoMediaInput" type="file" accept="image/*,video/*" class="hidden" />
+          <button type="button" id="echoMediaBtn" class="icon-btn">Photo / Video</button>
           <button type="submit" style="padding:9px 18px; font-size:13px;">Post</button>
+        </div>
+        <div id="echoAttachPill" class="attach-pill hidden">
+          <span id="echoAttachLabel"></span>
+          <button type="button" id="clearEchoAttachBtn" class="pin-btn">Remove</button>
         </div>
       </form>
 
-      <div class="section-label">Recent Updates</div>
-      <div id="updatesList" class="chat-list"></div>
+      <div class="section-label">Swipe Deck · Echoes</div>
+      <div id="echoDeck" class="echo-deck"></div>
     </div>
 
     <!-- OTHER TABS -->
@@ -413,9 +474,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       <span>Calls</span>
     </button>
-    <button data-tab="Updates" role="tab" aria-selected="false">
+    <button data-tab="Echoes" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      <span>Updates</span>
+      <span>Echoes</span>
     </button>
     <button data-tab="Games" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M8 12h4M10 10v4M15.5 12h.01M17.5 11h.01"/></svg>
@@ -437,6 +498,10 @@
       getFirestore, doc, setDoc, getDoc, collection, query, where,
       getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const CLOUDINARY_CLOUD_NAME = "byaf9vqk";
+    const CLOUDINARY_UPLOAD_PRESET = "bjvbqjzh";
+    const REACTION_EMOJIS = ["🔥", "😂", "❤️", "👏"];
 
     const firebaseConfig = {
       apiKey: "AIzaSyDL1sC5AZ_LnUx-9htf5vpNbxLKTepWWco",
@@ -472,10 +537,16 @@
 
     const inboxWrap = document.getElementById("inboxWrap");
     const threadWrap = document.getElementById("threadWrap");
-    const updatesPanel = document.getElementById("updatesPanel");
-    const updateForm = document.getElementById("updateForm");
-    const updateInput = document.getElementById("updateInput");
-    const updatesList = document.getElementById("updatesList");
+    const echoesPanel = document.getElementById("echoesPanel");
+    const echoForm = document.getElementById("echoForm");
+    const echoInput = document.getElementById("echoInput");
+    const echoAudience = document.getElementById("echoAudience");
+    const echoMediaInput = document.getElementById("echoMediaInput");
+    const echoMediaBtn = document.getElementById("echoMediaBtn");
+    const echoAttachPill = document.getElementById("echoAttachPill");
+    const echoAttachLabel = document.getElementById("echoAttachLabel");
+    const clearEchoAttachBtn = document.getElementById("clearEchoAttachBtn");
+    const echoDeck = document.getElementById("echoDeck");
     const placeholderPanel = document.getElementById("placeholderPanel");
     const placeholderTitle = document.getElementById("placeholderTitle");
     const placeholderDesc = document.getElementById("placeholderDesc");
@@ -491,6 +562,11 @@
     const peerName = document.getElementById("peerName");
     const peerIdLabel = document.getElementById("peerIdLabel");
     const messagesList = document.getElementById("messagesList");
+    const chatFileInput = document.getElementById("chatFileInput");
+    const chatAttachBtn = document.getElementById("chatAttachBtn");
+    const chatAttachPill = document.getElementById("chatAttachPill");
+    const chatAttachLabel = document.getElementById("chatAttachLabel");
+    const clearChatAttachBtn = document.getElementById("clearChatAttachBtn");
     const composerForm = document.getElementById("composerForm");
     const messageInput = document.getElementById("messageInput");
 
@@ -498,10 +574,12 @@
     let currentProfile = null;
     let activePeer = null;
     let selectedMsgId = null;
+    let pendingEchoFile = null;
+    let pendingChatFile = null;
     let threadsMap = new Map();
     let unsubscribeMessages = null;
     let unsubscribeThreads = null;
-    let unsubscribeUpdates = null;
+    let unsubscribeEchoes = null;
 
     const makeTalkId = () => "TM-" + Math.floor(10000000 + Math.random() * 90000000);
     const roomIdFor = (a, b) => [a, b].sort().join("_");
@@ -530,6 +608,50 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    async function uploadToCloudinary(file, folder) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      formData.append("folder", `talk-more/${folder}`);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+        method: "POST",
+        body: formData
+      });
+      if (!res.ok) throw new Error("Upload failed on Cloudinary.");
+      const data = await res.json();
+      return {
+        url: data.secure_url,
+        resourceType: data.resource_type || "raw",
+        fileName: file.name || "attachment"
+      };
+    }
+
+    /* Chat attachments */
+    chatAttachBtn.addEventListener("click", () => chatFileInput.click());
+    chatFileInput.addEventListener("change", () => {
+      pendingChatFile = chatFileInput.files?.[0] || null;
+      chatAttachPill.classList.toggle("hidden", !pendingChatFile);
+      chatAttachLabel.textContent = pendingChatFile ? `Attached: ${pendingChatFile.name}` : "";
+    });
+    clearChatAttachBtn.addEventListener("click", () => {
+      pendingChatFile = null;
+      chatFileInput.value = "";
+      chatAttachPill.classList.add("hidden");
+    });
+
+    /* Echo attachments */
+    echoMediaBtn.addEventListener("click", () => echoMediaInput.click());
+    echoMediaInput.addEventListener("change", () => {
+      pendingEchoFile = echoMediaInput.files?.[0] || null;
+      echoAttachPill.classList.toggle("hidden", !pendingEchoFile);
+      echoAttachLabel.textContent = pendingEchoFile ? `Media: ${pendingEchoFile.name}` : "";
+    });
+    clearEchoAttachBtn.addEventListener("click", () => {
+      pendingEchoFile = null;
+      echoMediaInput.value = "";
+      echoAttachPill.classList.add("hidden");
+    });
 
     function renderThreads() {
       const all = [...threadsMap.values()].sort((a, b) => {
@@ -616,67 +738,148 @@
       );
     }
 
-    function subscribeUpdates() {
-      if (unsubscribeUpdates) unsubscribeUpdates();
-      const q = query(collection(db, "updates"), orderBy("createdAt", "desc"));
-      unsubscribeUpdates = onSnapshot(
+    function canViewEcho(d) {
+      if (!currentProfile) return false;
+      if (d.uid === currentProfile.uid) return true;
+      if (d.audience === "everyone") return true;
+      if (d.audience === "chats") return Array.isArray(d.allowedUids) && d.allowedUids.includes(currentProfile.uid);
+      return false;
+    }
+
+    function audienceLabel(aud) {
+      if (aud === "chats") return "My Chats";
+      if (aud === "only_me") return "Only Me";
+      return "Everyone";
+    }
+
+    function subscribeEchoes() {
+      if (unsubscribeEchoes) unsubscribeEchoes();
+      const q = query(collection(db, "echoes"), orderBy("createdAt", "desc"));
+      unsubscribeEchoes = onSnapshot(
         q,
         (snap) => {
-          updatesList.innerHTML = "";
-          if (snap.empty) {
-            updatesList.innerHTML = `<div class="card"><strong style="font-size:14px;">No updates yet</strong><p class="muted">Be the first to post a status above.</p></div>`;
-            return;
-          }
+          echoDeck.innerHTML = "";
+          const visible = [];
           snap.forEach((docSnap) => {
             const d = docSnap.data();
+            if (canViewEcho(d)) visible.push({ id: docSnap.id, ...d });
+          });
+
+          if (visible.length === 0) {
+            echoDeck.innerHTML = `<div class="echo-card"><strong style="font-size:15px;">No Echoes yet</strong><p class="muted">Drop the first Echo above with text, a photo, or a video.</p></div>`;
+            return;
+          }
+
+          visible.forEach((d) => {
             const ms = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now();
             const isMine = d.uid === currentProfile?.uid;
+            const reactions = d.reactions || {};
+
+            let mediaHtml = "";
+            if (d.mediaUrl) {
+              if (d.mediaType === "video") {
+                mediaHtml = `<video class="echo-media-vid" src="${escapeHtml(d.mediaUrl)}" controls playsinline></video>`;
+              } else {
+                mediaHtml = `<img class="echo-media-img" src="${escapeHtml(d.mediaUrl)}" alt="Echo media" />`;
+              }
+            }
+
             const card = document.createElement("div");
-            card.className = "card";
-            card.style.padding = "14px";
+            card.className = "echo-card";
             card.innerHTML = `
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                  <div class="avatar" style="width:36px;height:36px;font-size:12px;">${initials(d.displayName)}</div>
-                  <div style="min-width:0;">
-                    <div class="row-title">${escapeHtml(d.displayName || "Talker")}</div>
-                    <div class="tiny">${escapeHtml(d.talkId || "")} · ${formatTime(ms)}</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <div class="avatar" style="width:36px;height:36px;font-size:12px;">${initials(d.displayName)}</div>
+                    <div style="min-width:0;">
+                      <div class="row-title">${escapeHtml(d.displayName || "Talker")}</div>
+                      <div class="tiny">${formatTime(ms)}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="audience-pill">${audienceLabel(d.audience)}</span>
+                    ${isMine ? `<button type="button" class="pin-btn del-echo">Delete</button>` : ""}
                   </div>
                 </div>
-                ${isMine ? `<button type="button" class="pin-btn del-update">Delete</button>` : ""}
+                ${mediaHtml}
+                <div style="font-size:15px; line-height:1.45;">${escapeHtml(d.text || "")}</div>
               </div>
-              <div style="font-size:14px; line-height:1.45; margin-top:2px;">${escapeHtml(d.text || "")}</div>
+              <div class="reaction-bar"></div>
             `;
+
+            const bar = card.querySelector(".reaction-bar");
+            REACTION_EMOJIS.forEach((emoji) => {
+              const voters = Array.isArray(reactions[emoji]) ? reactions[emoji] : [];
+              const active = voters.includes(currentProfile?.uid);
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "react-btn" + (active ? " active" : "");
+              btn.textContent = `${emoji} ${voters.length || ""}`.trim();
+              btn.addEventListener("click", async () => {
+                if (!currentProfile) return;
+                const next = active
+                  ? voters.filter((u) => u !== currentProfile.uid)
+                  : [...voters, currentProfile.uid];
+                await updateDoc(doc(db, "echoes", d.id), { [`reactions.${emoji}`]: next });
+              });
+              bar.appendChild(btn);
+            });
+
             if (isMine) {
-              card.querySelector(".del-update").addEventListener("click", async () => {
-                await deleteDoc(doc(db, "updates", docSnap.id));
+              card.querySelector(".del-echo").addEventListener("click", async () => {
+                await deleteDoc(doc(db, "echoes", d.id));
               });
             }
-            updatesList.appendChild(card);
+
+            echoDeck.appendChild(card);
           });
         },
         (err) => {
-          updatesList.innerHTML = `<div class="status">Updates error: ${escapeHtml(err?.message || "permission denied")}</div>`;
+          echoDeck.innerHTML = `<div class="status">Echoes error: ${escapeHtml(err?.message || "permission denied")}</div>`;
         }
       );
     }
 
-    updateForm.addEventListener("submit", async (e) => {
+    echoForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentProfile) return;
-      const text = updateInput.value.trim();
-      if (!text) return;
-      updateInput.value = "";
+      const text = echoInput.value.trim();
+      if (!text && !pendingEchoFile) return;
+
+      const submitBtn = echoForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
       try {
-        await addDoc(collection(db, "updates"), {
+        let mediaUrl = "";
+        let mediaType = "";
+        if (pendingEchoFile) {
+          const up = await uploadToCloudinary(pendingEchoFile, "echoes");
+          mediaUrl = up.url;
+          mediaType = up.resourceType;
+        }
+        const audience = echoAudience.value;
+        const allowedUids = audience === "chats" ? [...threadsMap.keys()] : [];
+
+        await addDoc(collection(db, "echoes"), {
           uid: currentProfile.uid,
           displayName: currentProfile.displayName,
           talkId: currentProfile.talkId,
           text,
+          mediaUrl,
+          mediaType,
+          audience,
+          allowedUids,
+          reactions: {},
           createdAt: serverTimestamp()
         });
+
+        echoInput.value = "";
+        pendingEchoFile = null;
+        echoMediaInput.value = "";
+        echoAttachPill.classList.add("hidden");
       } catch (err) {
-        updatesList.insertAdjacentHTML("afterbegin", `<div class="status">${escapeHtml(err?.message || "Could not post update.")}</div>`);
+        alert(err?.message || "Could not post Echo.");
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
@@ -706,7 +909,7 @@
       topbar.classList.add("hidden");
       appView.classList.add("in-thread");
       inboxWrap.classList.add("hidden");
-      updatesPanel.classList.add("hidden");
+      echoesPanel.classList.add("hidden");
       placeholderPanel.classList.add("hidden");
       threadWrap.classList.remove("hidden");
       dock.classList.add("hidden");
@@ -748,8 +951,20 @@
             ? `<span class="ticks ${d.seen ? "seen" : ""}">${d.seen ? "✓✓" : "✓"}</span>`
             : "";
 
+          let mediaHtml = "";
+          if (d.mediaUrl) {
+            if (d.mediaType === "image") {
+              mediaHtml = `<img class="media-img" src="${escapeHtml(d.mediaUrl)}" alt="${escapeHtml(d.fileName || "image")}" />`;
+            } else if (d.mediaType === "video") {
+              mediaHtml = `<video class="media-vid" src="${escapeHtml(d.mediaUrl)}" controls playsinline></video>`;
+            } else {
+              mediaHtml = `<a class="file-chip" href="${escapeHtml(d.mediaUrl)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.fileName || "Download file")}</a>`;
+            }
+          }
+
           bubble.innerHTML = `
-            <div>${escapeHtml(d.text || "")}</div>
+            ${mediaHtml}
+            ${d.text ? `<div>${escapeHtml(d.text)}</div>` : ""}
             <div class="bubble-meta">${editedHtml}<span>${timeStr}</span>${ticksHtml}</div>
           `;
 
@@ -848,7 +1063,7 @@
       if (!user) {
         if (unsubscribeMessages) unsubscribeMessages();
         if (unsubscribeThreads) unsubscribeThreads();
-        if (unsubscribeUpdates) unsubscribeUpdates();
+        if (unsubscribeEchoes) unsubscribeEchoes();
         currentProfile = null; activePeer = null; threadsMap.clear();
         authView.classList.remove("hidden");
         appView.classList.add("hidden");
@@ -869,7 +1084,7 @@
       appView.classList.remove("hidden");
       dock.classList.remove("hidden");
       subscribeInbox(user.uid);
-      subscribeUpdates();
+      subscribeEchoes();
     });
 
     logoutBtn.addEventListener("click", () => signOut(auth));
@@ -909,15 +1124,36 @@
       e.preventDefault();
       if (!currentProfile || !activePeer) return;
       const text = messageInput.value.trim();
-      if (!text) return;
+      if (!text && !pendingChatFile) return;
+
+      const submitBtn = composerForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
       messageInput.value = "";
 
       const room = roomIdFor(currentProfile.uid, activePeer.uid);
       try {
+        let mediaUrl = "";
+        let mediaType = "";
+        let fileName = "";
+        if (pendingChatFile) {
+          const up = await uploadToCloudinary(pendingChatFile, `chats/${room}`);
+          mediaUrl = up.url;
+          mediaType = up.resourceType;
+          fileName = up.fileName;
+          pendingChatFile = null;
+          chatFileInput.value = "";
+          chatAttachPill.classList.add("hidden");
+        }
+
+        const preview = text || (mediaType === "image" ? "📷 Photo" : mediaType === "video" ? "🎥 Video" : `📎 ${fileName}`);
+
         await addDoc(collection(db, "chats", room, "messages"), {
           senderId: currentProfile.uid,
           receiverId: activePeer.uid,
           text,
+          mediaUrl,
+          mediaType,
+          fileName,
           seen: false,
           edited: false,
           createdAt: serverTimestamp()
@@ -925,7 +1161,7 @@
         await upsertThread(currentProfile.uid, activePeer.uid, {
           peerName: activePeer.displayName,
           peerTalkId: activePeer.talkId,
-          lastMessage: text,
+          lastMessage: preview,
           lastSenderId: currentProfile.uid,
           unread: 0
         });
@@ -933,12 +1169,14 @@
         await upsertThread(activePeer.uid, currentProfile.uid, {
           peerName: currentProfile.displayName,
           peerTalkId: currentProfile.talkId,
-          lastMessage: text,
+          lastMessage: preview,
           lastSenderId: currentProfile.uid,
           unread: (existingPeerThread?.unread || 0) + 1
         });
       } catch (err) {
         showStatus(chatStatus, err?.message || "Message failed to send.");
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
@@ -957,14 +1195,14 @@
         });
         threadWrap.classList.add("hidden");
         const isChats = tab === "Chats";
-        const isUpdates = tab === "Updates";
+        const isEchoes = tab === "Echoes";
         inboxWrap.classList.toggle("hidden", !isChats);
-        updatesPanel.classList.toggle("hidden", !isUpdates);
-        placeholderPanel.classList.toggle("hidden", isChats || isUpdates);
-        if (!isChats && !isUpdates) {
+        echoesPanel.classList.toggle("hidden", !isEchoes);
+        placeholderPanel.classList.toggle("hidden", isChats || isEchoes);
+        if (!isChats && !isEchoes) {
           placeholderTitle.textContent = tab;
           placeholderDesc.textContent = tab === "Games"
-            ? "Ready for mini-games once multi-chat is verified."
+            ? "Ready for mini-games next."
             : "Connected to talk-more-ebca4.";
         }
       });
