@@ -12,9 +12,9 @@
       --crimson: #e11d48;
       --crimson-hot: #ff4d6d;
       --rose-glow: rgba(255, 72, 112, 0.42);
-      --glass-surface: rgba(26, 11, 18, 0.52);
-      --glass-elevated: rgba(38, 15, 26, 0.66);
-      --dock-glass: rgba(24, 12, 19, 0.62);
+      --glass-surface: rgba(26, 11, 18, 0.56);
+      --glass-elevated: rgba(38, 15, 26, 0.72);
+      --dock-glass: rgba(24, 12, 19, 0.66);
       --rim-light: rgba(255, 215, 226, 0.34);
       --rim-subtle: rgba(255, 185, 205, 0.14);
       --text: #fbf6f8;
@@ -55,7 +55,6 @@
       opacity: 0.72;
       filter: blur(2px) saturate(1.25);
       animation: ribbonDrift 18s ease-in-out infinite alternate;
-      transform-origin: center;
     }
 
     .caustic-orb {
@@ -66,16 +65,13 @@
       animation: orbPulse 13s ease-in-out infinite alternate;
     }
     .caustic-orb.one {
-      width: 320px; height: 320px;
-      top: 12%; left: -18%;
+      width: 320px; height: 320px; top: 12%; left: -18%;
       background: radial-gradient(circle, rgba(255, 56, 100, 0.42), rgba(159, 18, 57, 0.08) 70%, transparent);
     }
     .caustic-orb.two {
-      width: 360px; height: 260px;
-      bottom: 18%; right: -22%;
+      width: 360px; height: 260px; bottom: 18%; right: -22%;
       background: radial-gradient(circle, rgba(244, 63, 94, 0.34), rgba(88, 28, 135, 0.14) 68%, transparent);
-      animation-duration: 17s;
-      animation-delay: -5s;
+      animation-duration: 17s; animation-delay: -5s;
     }
 
     @keyframes ribbonDrift {
@@ -91,299 +87,179 @@
     .auth-wrap, .app-wrap, .dock { position: relative; z-index: 2; }
     .hidden { display: none !important; }
 
-    /* Shared Specular Glass Surface */
-    .glass-card, .card, .id-banner, .search-shell, .pinned-card, .chat-row {
+    .glass-surface, .card, .id-banner, .search-shell, .pinned-card, .chat-row, .thread-bar {
       position: relative;
-      background: linear-gradient(165deg, rgba(255, 225, 234, 0.09) 0%, var(--glass-surface) 38%, rgba(12, 5, 9, 0.72) 100%);
+      background: linear-gradient(165deg, rgba(255, 225, 234, 0.09) 0%, var(--glass-surface) 38%, rgba(12, 5, 9, 0.76) 100%);
       border: 1px solid var(--rim-subtle);
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
-      box-shadow:
-        inset 0 1px 0 var(--rim-light),
-        inset 0 -1px 0 rgba(255, 90, 130, 0.12),
-        0 18px 44px rgba(0, 0, 0, 0.58);
+      box-shadow: inset 0 1px 0 var(--rim-light), 0 16px 40px rgba(0, 0, 0, 0.56);
     }
 
     /* Auth */
     .auth-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      flex: 1; display: flex; flex-direction: column; justify-content: space-between;
       padding: calc(32px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
-      max-width: 460px;
-      width: 100%;
-      margin: 0 auto;
+      max-width: 460px; width: 100%; margin: 0 auto;
     }
     .brand {
-      font-size: 34px;
-      font-weight: 800;
-      letter-spacing: 5px;
-      margin: 0;
+      font-size: 34px; font-weight: 800; letter-spacing: 5px; margin: 0;
       background: linear-gradient(180deg, #ffffff 10%, #ff9ab0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 8px 24px rgba(255, 56, 100, 0.35));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
     .card { border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 
     input {
-      width: 100%;
-      background: rgba(11, 5, 9, 0.62);
-      border: 1px solid rgba(255, 200, 215, 0.16);
-      border-radius: 18px;
-      padding: 13px 15px;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      width: 100%; background: rgba(11, 5, 9, 0.62);
+      border: 1px solid rgba(255, 200, 215, 0.16); border-radius: 18px;
+      padding: 13px 15px; color: var(--text); font-size: 15px; outline: none;
     }
-    input:focus {
-      border-color: rgba(255, 95, 132, 0.72);
-      box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
+    input:focus { border-color: rgba(255, 95, 132, 0.72); }
 
     button {
-      border: 1px solid rgba(255, 190, 208, 0.28);
-      border-radius: 999px;
-      padding: 13px 18px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid rgba(255, 190, 208, 0.28); border-radius: 999px;
+      padding: 12px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
       color: var(--text);
-      background: linear-gradient(180deg, #ff5c7c 0%, #d9264b 52%, #9f1239 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 26px var(--rose-glow);
-      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      background: linear-gradient(180deg, #ff5c7c 0%, #d9264b 55%, #9f1239 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px var(--rose-glow);
+      transition: transform 0.14s ease;
     }
     button:active { transform: scale(0.94); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.ghost { background: transparent; border: none; box-shadow: none; color: #ff8fa6; padding: 8px; font-size: 13px; }
+    button.ghost { background: transparent; border: none; box-shadow: none; color: #ff8fa6; }
     button.icon-btn {
       background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(35,14,24,0.68));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 18px rgba(0,0,0,0.35);
-      padding: 8px 14px;
-      font-size: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+      padding: 8px 13px; font-size: 12px;
     }
 
     .status {
-      font-size: 13px;
-      padding: 10px 14px;
-      border-radius: 16px;
-      background: rgba(225, 29, 72, 0.22);
-      border: 1px solid rgba(255, 130, 158, 0.38);
-      backdrop-filter: blur(16px);
+      font-size: 13px; padding: 10px 14px; border-radius: 16px;
+      background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(255, 130, 158, 0.38);
     }
 
     /* App Shell */
     .app-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      max-width: 640px;
-      width: 100%;
-      margin: 0 auto;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom));
-      gap: 14px;
-    }
-    .topbar { display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
-
-    .id-banner {
-      border-radius: 24px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background:
-        radial-gradient(circle at 18% 0%, rgba(255, 77, 109, 0.34), transparent 62%),
-        linear-gradient(165deg, rgba(255, 220, 230, 0.11), rgba(24, 9, 16, 0.72));
-    }
-    .tiny { font-size: 10px; letter-spacing: 1.6px; color: #ff8fa6; font-weight: 700; }
-    .talk-id { font-size: 20px; font-weight: 800; margin-top: 2px; }
-
-    .search-shell {
-      border-radius: 999px;
-      padding: 5px 6px 5px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .search-shell input {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 8px 4px;
-      font-size: 14px;
-    }
-    .search-shell input:focus { box-shadow: none; }
-    .search-shell button { padding: 9px 16px; font-size: 13px; }
-
-    .section-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 236, 242, 0.86);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 4px 2px 2px;
-    }
-
-    /* Reference-inspired Pinned Cards Row */
-    .pinned-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      flex: 1; display: flex; flex-direction: column; max-width: 640px; width: 100%;
+      margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 14px calc(114px + env(safe-area-inset-bottom));
       gap: 12px;
     }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .title { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+
+    .id-banner {
+      border-radius: 22px; padding: 12px 15px; display: flex;
+      justify-content: space-between; align-items: center;
+      background: radial-gradient(circle at 18% 0%, rgba(255, 77, 109, 0.32), transparent 62%), rgba(24, 9, 16, 0.72);
+    }
+    .tiny { font-size: 10px; letter-spacing: 1.5px; color: #ff8fa6; font-weight: 700; }
+    .talk-id { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    .search-shell {
+      border-radius: 999px; padding: 5px 6px 5px 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .search-shell input { background: transparent; border: none; padding: 8px 4px; font-size: 14px; }
+    .search-shell button { padding: 9px 15px; font-size: 13px; }
+
+    .section-label {
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+      color: rgba(255, 228, 236, 0.85); margin: 4px 2px 0;
+    }
+
+    .pinned-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .pinned-card {
-      border-radius: 26px;
-      padding: 14px;
-      min-height: 158px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      cursor: pointer;
-      background:
-        radial-gradient(circle at 75% 22%, rgba(255, 77, 109, 0.34), transparent 58%),
-        radial-gradient(circle at 20% 95%, rgba(190, 24, 93, 0.35), transparent 65%),
-        rgba(22, 9, 16, 0.68);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      border-radius: 22px; padding: 12px; min-height: 98px;
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
     }
-    .pinned-card:active { transform: scale(0.97); }
-    .pinned-card:hover { border-color: rgba(255, 185, 205, 0.32); }
-    .ring-dot {
-      width: 18px; height: 18px;
-      border-radius: 999px;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 12px rgba(255, 120, 150, 0.5);
-    }
-    .pinned-name { font-size: 15px; font-weight: 700; }
-    .pinned-sub { font-size: 11.5px; color: rgba(255, 224, 233, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pinned-top { display: flex; justify-content: space-between; align-items: center; }
+    .pinned-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pinned-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .chat-list { display: flex; flex-direction: column; gap: 8px; }
     .chat-row {
-      border-radius: 20px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
+      border-radius: 20px; padding: 11px 13px; display: flex;
+      align-items: center; gap: 11px; cursor: pointer;
     }
     .avatar {
-      width: 40px; height: 40px; border-radius: 999px; flex: 0 0 auto;
+      width: 42px; height: 42px; border-radius: 999px; flex: 0 0 auto;
       display: grid; place-items: center; font-weight: 700; font-size: 14px;
-      background: linear-gradient(135deg, rgba(255, 77, 109, 0.45), rgba(76, 5, 25, 0.85));
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.45), rgba(76, 5, 25, 0.88));
       border: 1px solid rgba(255, 205, 220, 0.32);
     }
     .row-meta { flex: 1; min-width: 0; }
-    .row-title { font-size: 14px; font-weight: 600; }
-    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .row-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .row-actions { display: flex; align-items: center; gap: 6px; }
+    .badge {
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: var(--crimson-hot); color: #fff; font-size: 11px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .pin-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--rim-subtle);
+      box-shadow: none; padding: 5px 9px; font-size: 11px;
+    }
 
-    .peer-header { font-size: 13px; color: #ff8fa6; font-weight: 600; padding: 0 4px; }
+    /* Full-Screen Conversation View */
+    .thread-wrap { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .thread-bar {
+      border-radius: 20px; padding: 10px 12px; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .thread-peer { flex: 1; min-width: 0; }
+    .thread-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-id { font-size: 11px; color: #ff8fa6; }
+
     .messages {
-      flex: 1; min-height: 220px; max-height: 42vh; overflow-y: auto;
+      flex: 1; min-height: 300px; max-height: 58vh; overflow-y: auto;
       display: flex; flex-direction: column; gap: 8px; padding: 4px 2px;
     }
-    .bubble { max-width: 80%; padding: 10px 15px; border-radius: 20px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+    .bubble { max-width: 80%; padding: 10px 14px; border-radius: 19px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
     .bubble.mine {
       align-self: flex-end;
       background: linear-gradient(180deg, #ff5274 0%, #c81e47 100%);
       border: 1px solid rgba(255, 200, 215, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 20px rgba(225,29,72,0.35);
     }
     .bubble.theirs {
       align-self: flex-start;
-      background: var(--glass-elevated);
-      border: 1px solid var(--rim-subtle);
-      backdrop-filter: blur(18px);
+      background: var(--glass-elevated); border: 1px solid var(--rim-subtle);
     }
 
-    /* 3D Specular Pill Dock (inspired by Home/Places/Search/Profile shot) */
+    /* 3D Specular Dock */
     .dock {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      max-width: 612px;
-      height: 70px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 6px;
-      border-radius: 999px;
-      background:
-        linear-gradient(180deg, rgba(255, 232, 240, 0.16) 0%, var(--dock-glass) 28%, rgba(14, 6, 11, 0.82) 100%);
+      position: fixed; left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+      max-width: 612px; height: 70px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 6px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 232, 240, 0.16) 0%, var(--dock-glass) 28%, rgba(14, 6, 11, 0.84) 100%);
       border: 1px solid rgba(255, 212, 224, 0.26);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
-        inset 0 -1px 0 rgba(255, 80, 120, 0.2),
-        0 20px 48px rgba(0, 0, 0, 0.72),
-        0 0 28px rgba(225, 29, 72, 0.18);
+      backdrop-filter: blur(32px) saturate(200%); -webkit-backdrop-filter: blur(32px) saturate(200%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.36), 0 20px 48px rgba(0, 0, 0, 0.72);
       z-index: 50;
     }
-
     .dock-lens {
-      position: absolute;
-      top: 5px;
-      bottom: 5px;
-      left: 6px;
-      width: calc((100% - 12px) / 5);
-      border-radius: 999px;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.34), rgba(255, 77, 109, 0.24) 55%, rgba(159, 18, 57, 0.12) 100%);
+      position: absolute; top: 5px; bottom: 5px; left: 6px; width: calc((100% - 12px) / 5);
+      border-radius: 999px; pointer-events: none;
+      background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.34), rgba(255, 77, 109, 0.24) 55%, rgba(159, 18, 57, 0.12) 100%);
       border: 1px solid rgba(255, 225, 235, 0.38);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        0 0 22px rgba(255, 77, 109, 0.42);
       transform: translate3d(calc(var(--tab-index, 0) * 100%), 0, 0);
       transition: transform 0.36s cubic-bezier(0.22, 1.24, 0.36, 1);
     }
-
     .dock button {
-      position: relative;
-      z-index: 1;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      border-radius: 999px;
-      padding: 6px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: rgba(246, 232, 238, 0.62);
-      font-size: 10.5px;
-      font-weight: 500;
-      transition: color 0.2s ease, transform 0.15s ease;
+      position: relative; z-index: 1; background: transparent; border: none; box-shadow: none;
+      border-radius: 999px; padding: 6px 2px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      color: rgba(246, 232, 238, 0.62); font-size: 10.5px; font-weight: 500;
     }
-    .dock button svg {
-      width: 21px;
-      height: 21px;
-      stroke-width: 1.85;
-      transition: transform 0.25s ease, filter 0.25s ease;
-    }
-    .dock button.active {
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .dock button.active svg {
-      transform: translateY(-1px) scale(1.08);
-      filter: drop-shadow(0 0 10px rgba(255, 130, 160, 0.9));
-    }
-
+    .dock button svg { width: 21px; height: 21px; stroke-width: 1.85; }
+    .dock button.active { color: #ffffff; font-weight: 600; }
     .sig { text-align: center; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <!-- Animated Liquid Crimson Refraction Backdrop -->
   <div class="liquid-stage" aria-hidden="true">
     <svg class="ribbon-svg" viewBox="0 0 1200 1200" fill="none">
       <defs>
@@ -392,16 +268,9 @@
           <stop offset="45%" stop-color="#be123c" stop-opacity="0.46" />
           <stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.22" />
         </linearGradient>
-        <linearGradient id="specularEdge" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75" />
-          <stop offset="55%" stop-color="#ff758f" stop-opacity="0.15" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-        </linearGradient>
       </defs>
       <path d="M90 360C280 90 610 180 730 470C850 760 1060 720 1130 520C1060 930 690 1070 500 790C340 555 180 780 90 960Z" fill="url(#crimsonRibbon)" />
-      <path d="M120 350C310 110 600 205 715 480C835 765 1030 720 1115 535" stroke="url(#specularEdge)" stroke-width="5" stroke-linecap="round" />
       <ellipse cx="890" cy="310" rx="145" ry="72" transform="rotate(-18 890 310)" fill="url(#crimsonRibbon)" opacity="0.65" />
-      <ellipse cx="890" cy="310" rx="142" ry="69" transform="rotate(-18 890 310)" stroke="url(#specularEdge)" stroke-width="3" />
     </svg>
     <div class="caustic-orb one"></div>
     <div class="caustic-orb two"></div>
@@ -413,7 +282,6 @@
       <h1 class="brand">TALK MORE</h1>
       <p id="authSubtitle" class="muted">Sign in to chat</p>
     </div>
-
     <div class="card">
       <div id="authStatus" class="status hidden"></div>
       <input id="nameInput" class="hidden" type="text" placeholder="Display name" autocomplete="name" />
@@ -422,7 +290,6 @@
       <button id="authSubmitBtn">Sign In</button>
       <button id="authToggleBtn" class="ghost">New here? Create account</button>
     </div>
-
     <p class="sig">crafted by Venny</p>
   </section>
 
@@ -436,8 +303,8 @@
       <button id="logoutBtn" class="icon-btn">Log out</button>
     </div>
 
-    <!-- CHATS TAB -->
-    <div id="chatsPanel" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+    <!-- CHATS INBOX -->
+    <div id="inboxWrap" style="display:flex; flex-direction:column; gap:11px;">
       <div class="id-banner">
         <div>
           <div class="tiny">YOUR TALK ID</div>
@@ -447,52 +314,37 @@
       </div>
 
       <div class="search-shell">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="lookupInput" type="text" placeholder="Search or enter Talk ID (TM-12345678)" autocapitalize="characters" />
-        <button id="openChatBtn">Open</button>
+        <input id="lookupInput" type="text" placeholder="New chat: enter Talk ID (TM-12345678)" autocapitalize="characters" />
+        <button id="openChatBtn">Start</button>
       </div>
 
       <div id="chatStatus" class="status hidden"></div>
 
-      <div id="activeChatWrap" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
-        <div id="peerHeader" class="peer-header"></div>
-        <div id="messagesList" class="messages"></div>
-        <form id="composerForm" class="search-shell" style="padding:5px 6px 5px 14px;">
-          <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" />
-          <button type="submit">Send</button>
-        </form>
-      </div>
-
-      <div id="emptyChatCard" style="display:flex; flex-direction:column; gap:12px;">
+      <div id="pinnedSection" class="hidden">
         <div class="section-label">Pinned Chats</div>
-        <div class="pinned-grid">
-          <div class="pinned-card" data-demo-id="TM-10000001">
-            <div class="ring-dot"></div>
-            <div>
-              <div class="pinned-name">Quick Ping</div>
-              <div class="pinned-sub">Paste a Talk ID to start</div>
-            </div>
-          </div>
-          <div class="pinned-card" data-demo-id="TM-10000002">
-            <div class="ring-dot"></div>
-            <div>
-              <div class="pinned-name">Night Room</div>
-              <div class="pinned-sub">Live glass thread ready</div>
-            </div>
-          </div>
-        </div>
+        <div id="pinnedGrid" class="pinned-grid"></div>
+      </div>
 
-        <div class="section-label">All Chats</div>
-        <div class="chat-list">
-          <div class="chat-row">
-            <div class="avatar">TM</div>
-            <div class="row-meta">
-              <div class="row-title">Start a 1-on-1 chat</div>
-              <div class="row-sub">Enter a friend's Talk ID above to open a live thread.</div>
-            </div>
-          </div>
+      <div class="section-label">All Chats</div>
+      <div id="chatList" class="chat-list"></div>
+    </div>
+
+    <!-- FULL-SCREEN CONVERSATION -->
+    <div id="threadWrap" class="thread-wrap hidden">
+      <div class="thread-bar">
+        <button id="backToInboxBtn" class="icon-btn">← Chats</button>
+        <div class="thread-peer">
+          <div id="peerName" class="thread-name"></div>
+          <div id="peerIdLabel" class="thread-id"></div>
         </div>
       </div>
+
+      <div id="messagesList" class="messages"></div>
+
+      <form id="composerForm" class="search-shell">
+        <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
     </div>
 
     <!-- OTHER TABS -->
@@ -535,7 +387,7 @@
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, collection, query, where,
-      getDocs, addDoc, onSnapshot, orderBy, serverTimestamp
+      getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -569,7 +421,8 @@
     const myTalkIdEl = document.getElementById("myTalkId");
     const copyIdBtn = document.getElementById("copyIdBtn");
 
-    const chatsPanel = document.getElementById("chatsPanel");
+    const inboxWrap = document.getElementById("inboxWrap");
+    const threadWrap = document.getElementById("threadWrap");
     const placeholderPanel = document.getElementById("placeholderPanel");
     const placeholderTitle = document.getElementById("placeholderTitle");
     const placeholderDesc = document.getElementById("placeholderDesc");
@@ -577,9 +430,13 @@
     const lookupInput = document.getElementById("lookupInput");
     const openChatBtn = document.getElementById("openChatBtn");
     const chatStatus = document.getElementById("chatStatus");
-    const activeChatWrap = document.getElementById("activeChatWrap");
-    const emptyChatCard = document.getElementById("emptyChatCard");
-    const peerHeader = document.getElementById("peerHeader");
+    const pinnedSection = document.getElementById("pinnedSection");
+    const pinnedGrid = document.getElementById("pinnedGrid");
+    const chatList = document.getElementById("chatList");
+
+    const backToInboxBtn = document.getElementById("backToInboxBtn");
+    const peerName = document.getElementById("peerName");
+    const peerIdLabel = document.getElementById("peerIdLabel");
     const messagesList = document.getElementById("messagesList");
     const composerForm = document.getElementById("composerForm");
     const messageInput = document.getElementById("messageInput");
@@ -587,15 +444,143 @@
     let isSignUp = false;
     let currentProfile = null;
     let activePeer = null;
+    let threadsMap = new Map();
     let unsubscribeMessages = null;
+    let unsubscribeThreads = null;
 
     const makeTalkId = () => "TM-" + Math.floor(10000000 + Math.random() * 90000000);
     const roomIdFor = (a, b) => [a, b].sort().join("_");
+    const initials = (name) => (name || "TM").trim().slice(0, 2).toUpperCase();
 
     function showStatus(el, msg) {
       el.classList.toggle("hidden", !msg);
       el.textContent = msg || "";
     }
+
+    function renderThreads() {
+      const all = [...threadsMap.values()].sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+      });
+
+      const pinned = all.filter((t) => t.pinned).slice(0, 4);
+      pinnedSection.classList.toggle("hidden", pinned.length === 0);
+      pinnedGrid.innerHTML = "";
+      pinned.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "pinned-card";
+        card.innerHTML = `
+          <div class="pinned-top">
+            <div class="avatar" style="width:32px;height:32px;font-size:12px;">${initials(t.peerName)}</div>
+            ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
+          </div>
+          <div>
+            <div class="pinned-name">${t.peerName}</div>
+            <div class="pinned-sub">${t.lastMessage || t.peerTalkId}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => openThread(t));
+        pinnedGrid.appendChild(card);
+      });
+
+      chatList.innerHTML = "";
+      if (all.length === 0) {
+        chatList.innerHTML = `<div class="card"><strong style="font-size:14px;">No chats yet</strong><p class="muted">Enter a friend's Talk ID above to start a thread. Every person you open stays right here.</p></div>`;
+        return;
+      }
+
+      all.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "chat-row";
+        row.innerHTML = `
+          <div class="avatar">${initials(t.peerName)}</div>
+          <div class="row-meta">
+            <div class="row-top">
+              <div class="row-title">${t.peerName}</div>
+              <span class="tiny">${t.peerTalkId}</span>
+            </div>
+            <div class="row-sub">${t.lastMessage || "Tap to open chat"}</div>
+          </div>
+          <div class="row-actions">
+            ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
+            <button type="button" class="pin-btn">${t.pinned ? "Unpin" : "Pin"}</button>
+          </div>
+        `;
+        row.addEventListener("click", () => openThread(t));
+        row.querySelector(".pin-btn").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (!currentProfile) return;
+          await updateDoc(doc(db, "users", currentProfile.uid, "threads", t.peerUid), { pinned: !t.pinned });
+        });
+        chatList.appendChild(row);
+      });
+    }
+
+    function subscribeInbox(uid) {
+      if (unsubscribeThreads) unsubscribeThreads();
+      const ref = collection(db, "users", uid, "threads");
+      unsubscribeThreads = onSnapshot(ref, (snap) => {
+        threadsMap.clear();
+        snap.forEach((d) => {
+          const data = d.data();
+          const updatedAtMs = data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now();
+          threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs });
+        });
+        renderThreads();
+      });
+    }
+
+    async function upsertThread(ownerUid, peerUid, patch) {
+      await setDoc(doc(db, "users", ownerUid, "threads", peerUid), {
+        ...patch,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    async function openThread(peer) {
+      if (!currentProfile) return;
+      activePeer = {
+        uid: peer.peerUid || peer.uid,
+        displayName: peer.peerName || peer.displayName || "Talker",
+        talkId: peer.peerTalkId || peer.talkId || ""
+      };
+
+      peerName.textContent = activePeer.displayName;
+      peerIdLabel.textContent = activePeer.talkId;
+      inboxWrap.classList.add("hidden");
+      placeholderPanel.classList.add("hidden");
+      threadWrap.classList.remove("hidden");
+      dock.classList.add("hidden");
+
+      await upsertThread(currentProfile.uid, activePeer.uid, {
+        peerName: activePeer.displayName,
+        peerTalkId: activePeer.talkId,
+        unread: 0
+      });
+
+      if (unsubscribeMessages) unsubscribeMessages();
+      const room = roomIdFor(currentProfile.uid, activePeer.uid);
+      const msgQuery = query(collection(db, "chats", room, "messages"), orderBy("createdAt", "asc"));
+      unsubscribeMessages = onSnapshot(msgQuery, (msgSnap) => {
+        messagesList.innerHTML = "";
+        msgSnap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "bubble " + (d.senderId === currentProfile.uid ? "mine" : "theirs");
+          div.textContent = d.text || "";
+          messagesList.appendChild(div);
+        });
+        messagesList.scrollTop = messagesList.scrollHeight;
+      });
+    }
+
+    backToInboxBtn.addEventListener("click", () => {
+      if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
+      activePeer = null;
+      threadWrap.classList.add("hidden");
+      inboxWrap.classList.remove("hidden");
+      dock.classList.remove("hidden");
+    });
 
     authToggleBtn.addEventListener("click", () => {
       isSignUp = !isSignUp;
@@ -610,21 +595,14 @@
       const email = emailInput.value.trim();
       const password = passwordInput.value;
       const displayName = nameInput.value.trim() || "Talker";
-      if (!email || password.length < 6) {
-        showStatus(authStatus, "Enter a valid email and a password of at least 6 characters.");
-        return;
-      }
+      if (!email || password.length < 6) return showStatus(authStatus, "Enter a valid email and 6+ char password.");
       authSubmitBtn.disabled = true;
       showStatus(authStatus, "");
       try {
         if (isSignUp) {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid,
-            email: email.toLowerCase(),
-            displayName,
-            talkId: makeTalkId(),
-            createdAt: serverTimestamp()
+            uid: cred.user.uid, email: email.toLowerCase(), displayName, talkId: makeTalkId(), createdAt: serverTimestamp()
           });
           await sendEmailVerification(cred.user);
         } else {
@@ -639,8 +617,9 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
-        currentProfile = null; activePeer = null;
+        if (unsubscribeMessages) unsubscribeMessages();
+        if (unsubscribeThreads) unsubscribeThreads();
+        currentProfile = null; activePeer = null; threadsMap.clear();
         authView.classList.remove("hidden");
         appView.classList.add("hidden");
         dock.classList.add("hidden");
@@ -659,6 +638,7 @@
       authView.classList.add("hidden");
       appView.classList.remove("hidden");
       dock.classList.remove("hidden");
+      subscribeInbox(user.uid);
     });
 
     logoutBtn.addEventListener("click", () => signOut(auth));
@@ -674,46 +654,24 @@
       }
     });
 
-    async function lookupAndOpen(rawId) {
+    openChatBtn.addEventListener("click", async () => {
       if (!currentProfile) return;
-      const cleanId = (rawId || "").trim().toUpperCase();
-      if (!cleanId) return showStatus(chatStatus, "Enter a Talk ID (e.g. TM-12345678).");
+      const cleanId = lookupInput.value.trim().toUpperCase();
+      if (!cleanId) return showStatus(chatStatus, "Enter a Talk ID (e.g. TM-95558004).");
+      if (cleanId === currentProfile.talkId) return showStatus(chatStatus, "That's your own Talk ID.");
       showStatus(chatStatus, "");
       openChatBtn.disabled = true;
       try {
         const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", cleanId)));
         if (snap.empty) return showStatus(chatStatus, "No user found with that Talk ID.");
-        activePeer = snap.docs[0].data();
-        peerHeader.textContent = `Chatting with ${activePeer.displayName} (${activePeer.talkId})`;
-        emptyChatCard.classList.add("hidden");
-        activeChatWrap.classList.remove("hidden");
-        if (unsubscribeMessages) unsubscribeMessages();
-        const room = roomIdFor(currentProfile.uid, activePeer.uid);
-        const msgQuery = query(collection(db, "chats", room, "messages"), orderBy("createdAt", "asc"));
-        unsubscribeMessages = onSnapshot(msgQuery, (msgSnap) => {
-          messagesList.innerHTML = "";
-          msgSnap.forEach((docSnap) => {
-            const d = docSnap.data();
-            const div = document.createElement("div");
-            div.className = "bubble " + (d.senderId === currentProfile.uid ? "mine" : "theirs");
-            div.textContent = d.text || "";
-            messagesList.appendChild(div);
-          });
-          messagesList.scrollTop = messagesList.scrollHeight;
-        }, (err) => showStatus(chatStatus, err?.message || "Failed to load messages."));
+        const peer = snap.docs[0].data();
+        lookupInput.value = "";
+        await openThread(peer);
       } catch (err) {
         showStatus(chatStatus, err?.message || "Could not search Talk ID.");
       } finally {
         openChatBtn.disabled = false;
       }
-    }
-
-    openChatBtn.addEventListener("click", () => lookupAndOpen(lookupInput.value));
-    document.querySelectorAll(".pinned-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        lookupInput.focus();
-        showStatus(chatStatus, "Paste a friend's Talk ID in the search bar above to open a pinned thread.");
-      });
     });
 
     composerForm.addEventListener("submit", async (e) => {
@@ -722,12 +680,21 @@
       const text = messageInput.value.trim();
       if (!text) return;
       messageInput.value = "";
+
+      const room = roomIdFor(currentProfile.uid, activePeer.uid);
       try {
-        await addDoc(collection(db, "chats", roomIdFor(currentProfile.uid, activePeer.uid), "messages"), {
-          senderId: currentProfile.uid,
-          receiverId: activePeer.uid,
-          text,
-          createdAt: serverTimestamp()
+        await addDoc(collection(db, "chats", room, "messages"), {
+          senderId: currentProfile.uid, receiverId: activePeer.uid, text, createdAt: serverTimestamp()
+        });
+        await upsertThread(currentProfile.uid, activePeer.uid, {
+          peerName: activePeer.displayName, peerTalkId: activePeer.talkId, lastMessage: text, unread: 0
+        });
+        const existingPeerThread = threadsMap.get(currentProfile.uid);
+        await upsertThread(activePeer.uid, currentProfile.uid, {
+          peerName: currentProfile.displayName,
+          peerTalkId: currentProfile.talkId,
+          lastMessage: text,
+          unread: (existingPeerThread?.unread || 0) + 1
         });
       } catch (err) {
         showStatus(chatStatus, err?.message || "Message failed to send.");
@@ -740,19 +707,20 @@
         const tab = btn.dataset.tab;
         tabTitle.textContent = tab;
         dock.style.setProperty("--tab-index", String(idx));
-        tabButtons.forEach((b, i) => {
+        tabButtons.forEach((b) => {
           const active = b === btn;
           b.classList.toggle("active", active);
           b.setAttribute("aria-selected", String(active));
         });
+        threadWrap.classList.add("hidden");
         const isChats = tab === "Chats";
-        chatsPanel.classList.toggle("hidden", !isChats);
+        inboxWrap.classList.toggle("hidden", !isChats);
         placeholderPanel.classList.toggle("hidden", isChats);
         if (!isChats) {
           placeholderTitle.textContent = tab;
           placeholderDesc.textContent = tab === "Games"
-            ? "Ready to add mini-games once Auth and Chats are verified."
-            : "Connected to talk-more-ebca4. Ready for the next milestone.";
+            ? "Ready for mini-games once multi-chat is verified."
+            : "Connected to talk-more-ebca4.";
         }
       });
     });
