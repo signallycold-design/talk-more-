@@ -19,18 +19,21 @@
       --rim-subtle: rgba(255, 185, 205, 0.14);
       --text: #fbf6f8;
       --muted: #b9a3ae;
+      --seen: #7dd3fc;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
-      min-height: 100%;
+      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
       overflow-x: hidden;
     }
+
+    body { display: flex; flex-direction: column; }
 
     /* Sculptural Liquid Crimson Ambient Layer */
     .liquid-stage {
@@ -141,11 +144,17 @@
 
     /* App Shell */
     .app-wrap {
-      flex: 1; display: flex; flex-direction: column; max-width: 640px; width: 100%;
-      margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 14px calc(114px + env(safe-area-inset-bottom));
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
+      max-width: 640px; width: 100%; margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(114px + env(safe-area-inset-bottom));
       gap: 12px;
     }
-    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .app-wrap.in-thread {
+      height: 100dvh;
+      overflow: hidden;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .title { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
 
     .id-banner {
@@ -158,7 +167,7 @@
 
     .search-shell {
       border-radius: 999px; padding: 5px 6px 5px 14px;
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
     }
     .search-shell input { background: transparent; border: none; padding: 8px 4px; font-size: 14px; }
     .search-shell button { padding: 9px 15px; font-size: 13px; }
@@ -204,29 +213,54 @@
     }
 
     /* Full-Screen Conversation View */
-    .thread-wrap { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .thread-wrap {
+      display: flex; flex-direction: column; gap: 10px;
+      flex: 1; min-height: 0; overflow: hidden;
+    }
     .thread-bar {
       border-radius: 20px; padding: 10px 12px; display: flex;
-      align-items: center; justify-content: space-between; gap: 10px;
+      align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
     .thread-peer { flex: 1; min-width: 0; }
     .thread-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .thread-id { font-size: 11px; color: #ff8fa6; }
 
     .messages {
-      flex: 1; min-height: 300px; max-height: 58vh; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 8px; padding: 4px 2px;
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 8px; padding: 6px 2px;
     }
-    .bubble { max-width: 80%; padding: 10px 14px; border-radius: 19px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+    .msg-group { display: flex; flex-direction: column; gap: 4px; }
+    .msg-group.mine { align-items: flex-end; }
+    .msg-group.theirs { align-items: flex-start; }
+
+    .bubble {
+      max-width: 80%; padding: 10px 14px; border-radius: 19px;
+      font-size: 14px; line-height: 1.4; word-wrap: break-word; cursor: pointer;
+    }
     .bubble.mine {
-      align-self: flex-end;
       background: linear-gradient(180deg, #ff5274 0%, #c81e47 100%);
       border: 1px solid rgba(255, 200, 215, 0.28);
     }
     .bubble.theirs {
-      align-self: flex-start;
       background: var(--glass-elevated); border: 1px solid var(--rim-subtle);
+      cursor: default;
     }
+    .bubble-meta {
+      display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+      font-size: 10px; opacity: 0.78; margin-top: 4px;
+    }
+    .ticks { font-size: 11px; font-weight: 700; letter-spacing: -1px; color: rgba(255,255,255,0.75); }
+    .ticks.seen { color: var(--seen); }
+    .edited-tag { font-style: italic; opacity: 0.8; }
+
+    .msg-actions {
+      display: flex; gap: 6px; padding: 2px 4px;
+    }
+    .msg-actions button {
+      padding: 4px 10px; font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,0.1); border: 1px solid var(--rim-subtle); box-shadow: none;
+    }
+    .msg-actions button.del { color: #ff8fa6; border-color: rgba(255, 77, 109, 0.35); }
 
     /* 3D Specular Dock */
     .dock {
@@ -295,7 +329,7 @@
 
   <!-- MAIN APP VIEW -->
   <section id="appView" class="app-wrap hidden">
-    <div class="topbar">
+    <div id="topbar" class="topbar">
       <div>
         <h2 id="tabTitle" class="title">Chats</h2>
         <p id="userNameLabel" class="muted"></p>
@@ -387,7 +421,7 @@
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, collection, query, where,
-      getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc
+      getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -405,6 +439,7 @@
 
     const authView = document.getElementById("authView");
     const appView = document.getElementById("appView");
+    const topbar = document.getElementById("topbar");
     const dock = document.getElementById("dock");
 
     const authSubtitle = document.getElementById("authSubtitle");
@@ -444,6 +479,7 @@
     let isSignUp = false;
     let currentProfile = null;
     let activePeer = null;
+    let selectedMsgId = null;
     let threadsMap = new Map();
     let unsubscribeMessages = null;
     let unsubscribeThreads = null;
@@ -468,6 +504,14 @@
       return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderThreads() {
       const all = [...threadsMap.values()].sort((a, b) => {
         if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
@@ -488,8 +532,8 @@
             ${t.unread ? `<span class="badge">${t.unread}</span>` : `<span class="tiny">${formatTime(t.updatedAtMs)}</span>`}
           </div>
           <div>
-            <div class="pinned-name">${t.peerName}</div>
-            <div class="pinned-sub">${preview}</div>
+            <div class="pinned-name">${escapeHtml(t.peerName)}</div>
+            <div class="pinned-sub">${escapeHtml(preview)}</div>
           </div>
         `;
         card.addEventListener("click", () => openThread(t));
@@ -511,10 +555,10 @@
           <div class="avatar">${initials(t.peerName)}</div>
           <div class="row-meta">
             <div class="row-top">
-              <div class="row-title">${t.peerName}</div>
-              <span class="tiny">${formatTime(t.updatedAtMs) || t.peerTalkId}</span>
+              <div class="row-title">${escapeHtml(t.peerName)}</div>
+              <span class="tiny">${formatTime(t.updatedAtMs) || escapeHtml(t.peerTalkId)}</span>
             </div>
-            <div class="row-sub">${preview}</div>
+            <div class="row-sub">${escapeHtml(preview)}</div>
           </div>
           <div class="row-actions">
             ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
@@ -572,9 +616,12 @@
         displayName: peer.peerName || peer.displayName || "Talker",
         talkId: peer.peerTalkId || peer.talkId || ""
       };
+      selectedMsgId = null;
 
       peerName.textContent = activePeer.displayName;
       peerIdLabel.textContent = activePeer.talkId;
+      topbar.classList.add("hidden");
+      appView.classList.add("in-thread");
       inboxWrap.classList.add("hidden");
       placeholderPanel.classList.add("hidden");
       threadWrap.classList.remove("hidden");
@@ -593,14 +640,78 @@
         messagesList.innerHTML = "";
         msgSnap.forEach((docSnap) => {
           const d = docSnap.data();
-          const div = document.createElement("div");
-          div.className = "bubble " + (d.senderId === currentProfile.uid ? "mine" : "theirs");
+          const msgId = docSnap.id;
+          const isMine = d.senderId === currentProfile.uid;
+
+          // Mark incoming unread messages as seen
+          if (!isMine && !d.seen) {
+            updateDoc(doc(db, "chats", room, "messages", msgId), {
+              seen: true,
+              seenAt: serverTimestamp()
+            }).catch(() => {});
+          }
+
+          const group = document.createElement("div");
+          group.className = "msg-group " + (isMine ? "mine" : "theirs");
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble " + (isMine ? "mine" : "theirs");
           const msgMs = d.createdAt?.toMillis ? d.createdAt.toMillis() : 0;
           const timeStr = msgMs
             ? new Date(msgMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             : "";
-          div.innerHTML = `<div>${d.text || ""}</div>${timeStr ? `<div style="font-size:10px;opacity:0.72;margin-top:4px;text-align:right;">${timeStr}</div>` : ""}`;
-          messagesList.appendChild(div);
+          const editedHtml = d.edited ? `<span class="edited-tag">edited</span>` : "";
+          const ticksHtml = isMine
+            ? `<span class="ticks ${d.seen ? "seen" : ""}">${d.seen ? "✓✓" : "✓"}</span>`
+            : "";
+
+          bubble.innerHTML = `
+            <div>${escapeHtml(d.text || "")}</div>
+            <div class="bubble-meta">${editedHtml}<span>${timeStr}</span>${ticksHtml}</div>
+          `;
+
+          if (isMine) {
+            bubble.addEventListener("click", () => {
+              selectedMsgId = selectedMsgId === msgId ? null : msgId;
+              document.querySelectorAll(".msg-actions").forEach((el) => el.remove());
+              if (selectedMsgId === msgId) {
+                const actions = document.createElement("div");
+                actions.className = "msg-actions";
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.textContent = "Edit";
+                editBtn.addEventListener("click", async () => {
+                  const updated = prompt("Edit message:", d.text || "");
+                  if (updated === null) return;
+                  const clean = updated.trim();
+                  if (!clean) return;
+                  await updateDoc(doc(db, "chats", room, "messages", msgId), {
+                    text: clean,
+                    edited: true,
+                    editedAt: serverTimestamp()
+                  });
+                  selectedMsgId = null;
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "del";
+                delBtn.textContent = "Delete";
+                delBtn.addEventListener("click", async () => {
+                  if (!confirm("Delete this message?")) return;
+                  await deleteDoc(doc(db, "chats", room, "messages", msgId));
+                  selectedMsgId = null;
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                group.appendChild(actions);
+              }
+            });
+          }
+
+          group.appendChild(bubble);
+          messagesList.appendChild(group);
         });
         messagesList.scrollTop = messagesList.scrollHeight;
       });
@@ -609,7 +720,10 @@
     backToInboxBtn.addEventListener("click", () => {
       if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
       activePeer = null;
+      selectedMsgId = null;
       threadWrap.classList.add("hidden");
+      topbar.classList.remove("hidden");
+      appView.classList.remove("in-thread");
       inboxWrap.classList.remove("hidden");
       dock.classList.remove("hidden");
     });
@@ -716,7 +830,12 @@
       const room = roomIdFor(currentProfile.uid, activePeer.uid);
       try {
         await addDoc(collection(db, "chats", room, "messages"), {
-          senderId: currentProfile.uid, receiverId: activePeer.uid, text, createdAt: serverTimestamp()
+          senderId: currentProfile.uid,
+          receiverId: activePeer.uid,
+          text,
+          seen: false,
+          edited: false,
+          createdAt: serverTimestamp()
         });
         await upsertThread(currentProfile.uid, activePeer.uid, {
           peerName: activePeer.displayName,
@@ -743,6 +862,8 @@
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
         tabTitle.textContent = tab;
+        topbar.classList.remove("hidden");
+        appView.classList.remove("in-thread");
         dock.style.setProperty("--tab-index", String(idx));
         tabButtons.forEach((b) => {
           const active = b === btn;
