@@ -545,12 +545,18 @@
     }
 
     async function openThread(peer) {
-      if (!currentProfile) return;
-      activePeer = {
-        uid: peer.peerUid || peer.uid,
-        displayName: peer.peerName || peer.displayName || "Talker",
-        talkId: peer.peerTalkId || peer.talkId || ""
-      };
+  if (!currentProfile || !peer) return;
+  const peerUid = peer.peerUid || peer.uid;
+  if (!peerUid) {
+    showStatus(chatStatus, "Could not open chat: missing user ID.");
+    return;
+  }
+  activePeer = {
+    uid: peerUid,
+    displayName: peer.peerName || peer.displayName || "Talker",
+    talkId: peer.peerTalkId || peer.talkId || ""
+  };
+
 
       peerName.textContent = activePeer.displayName;
       peerIdLabel.textContent = activePeer.talkId;
