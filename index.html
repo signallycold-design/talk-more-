@@ -457,6 +457,17 @@
       el.textContent = msg || "";
     }
 
+    function formatTime(ms) {
+      if (!ms) return "";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h`;
+      return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
     function renderThreads() {
       const all = [...threadsMap.values()].sort((a, b) => {
         if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
@@ -467,16 +478,18 @@
       pinnedSection.classList.toggle("hidden", pinned.length === 0);
       pinnedGrid.innerHTML = "";
       pinned.forEach((t) => {
+        const prefix = t.lastSenderId === currentProfile?.uid ? "You: " : "";
+        const preview = t.lastMessage ? prefix + t.lastMessage : t.peerTalkId;
         const card = document.createElement("div");
         card.className = "pinned-card";
         card.innerHTML = `
           <div class="pinned-top">
             <div class="avatar" style="width:32px;height:32px;font-size:12px;">${initials(t.peerName)}</div>
-            ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
+            ${t.unread ? `<span class="badge">${t.unread}</span>` : `<span class="tiny">${formatTime(t.updatedAtMs)}</span>`}
           </div>
           <div>
             <div class="pinned-name">${t.peerName}</div>
-            <div class="pinned-sub">${t.lastMessage || t.peerTalkId}</div>
+            <div class="pinned-sub">${preview}</div>
           </div>
         `;
         card.addEventListener("click", () => openThread(t));
@@ -490,6 +503,8 @@
       }
 
       all.forEach((t) => {
+        const prefix = t.lastSenderId === currentProfile?.uid ? "You: " : "";
+        const preview = t.lastMessage ? prefix + t.lastMessage : "Tap to open chat";
         const row = document.createElement("div");
         row.className = "chat-row";
         row.innerHTML = `
@@ -497,9 +512,9 @@
           <div class="row-meta">
             <div class="row-top">
               <div class="row-title">${t.peerName}</div>
-              <span class="tiny">${t.peerTalkId}</span>
+              <span class="tiny">${formatTime(t.updatedAtMs) || t.peerTalkId}</span>
             </div>
-            <div class="row-sub">${t.lastMessage || "Tap to open chat"}</div>
+            <div class="row-sub">${preview}</div>
           </div>
           <div class="row-actions">
             ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
@@ -517,25 +532,26 @@
     }
 
     function subscribeInbox(uid) {
-  if (unsubscribeThreads) unsubscribeThreads();
-  const ref = collection(db, "users", uid, "threads");
-  unsubscribeThreads = onSnapshot(
-    ref,
-    (snap) => {
-      threadsMap.clear();
-      snap.forEach((d) => {
-        const data = d.data();
-        const updatedAtMs = data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now();
-        threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs });
-      });
-      renderThreads();
-    },
-    (err) => {
-      showStatus(chatStatus, "Inbox error: " + (err?.message || "permission denied"));
+      if (unsubscribeThreads) unsubscribeThreads();
+      const ref = collection(db, "users", uid, "threads");
+      unsubscribeThreads = onSnapshot(
+        ref,
+        (snap) => {
+          threadsMap.clear();
+          snap.forEach((d) => {
+            if (!d.id) return;
+            const data = d.data() || {};
+            const updatedAtMs = data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now();
+            threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs });
+          });
+          renderThreads();
+          showStatus(chatStatus, "");
+        },
+        (err) => {
+          showStatus(chatStatus, "Inbox error: " + (err?.message || "permission denied"));
+        }
+      );
     }
-  );
-}
-
 
     async function upsertThread(ownerUid, peerUid, patch) {
       await setDoc(doc(db, "users", ownerUid, "threads", peerUid), {
@@ -545,18 +561,17 @@
     }
 
     async function openThread(peer) {
-  if (!currentProfile || !peer) return;
-  const peerUid = peer.peerUid || peer.uid;
-  if (!peerUid) {
-    showStatus(chatStatus, "Could not open chat: missing user ID.");
-    return;
-  }
-  activePeer = {
-    uid: peerUid,
-    displayName: peer.peerName || peer.displayName || "Talker",
-    talkId: peer.peerTalkId || peer.talkId || ""
-  };
-
+      if (!currentProfile || !peer) return;
+      const peerUid = peer.peerUid || peer.uid;
+      if (!peerUid) {
+        showStatus(chatStatus, "Could not open chat: missing user ID.");
+        return;
+      }
+      activePeer = {
+        uid: peerUid,
+        displayName: peer.peerName || peer.displayName || "Talker",
+        talkId: peer.peerTalkId || peer.talkId || ""
+      };
 
       peerName.textContent = activePeer.displayName;
       peerIdLabel.textContent = activePeer.talkId;
@@ -580,7 +595,11 @@
           const d = docSnap.data();
           const div = document.createElement("div");
           div.className = "bubble " + (d.senderId === currentProfile.uid ? "mine" : "theirs");
-          div.textContent = d.text || "";
+          const msgMs = d.createdAt?.toMillis ? d.createdAt.toMillis() : 0;
+          const timeStr = msgMs
+            ? new Date(msgMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "";
+          div.innerHTML = `<div>${d.text || ""}</div>${timeStr ? `<div style="font-size:10px;opacity:0.72;margin-top:4px;text-align:right;">${timeStr}</div>` : ""}`;
           messagesList.appendChild(div);
         });
         messagesList.scrollTop = messagesList.scrollHeight;
@@ -700,13 +719,18 @@
           senderId: currentProfile.uid, receiverId: activePeer.uid, text, createdAt: serverTimestamp()
         });
         await upsertThread(currentProfile.uid, activePeer.uid, {
-          peerName: activePeer.displayName, peerTalkId: activePeer.talkId, lastMessage: text, unread: 0
+          peerName: activePeer.displayName,
+          peerTalkId: activePeer.talkId,
+          lastMessage: text,
+          lastSenderId: currentProfile.uid,
+          unread: 0
         });
-        const existingPeerThread = threadsMap.get(currentProfile.uid);
+        const existingPeerThread = threadsMap.get(activePeer.uid);
         await upsertThread(activePeer.uid, currentProfile.uid, {
           peerName: currentProfile.displayName,
           peerTalkId: currentProfile.talkId,
           lastMessage: text,
+          lastSenderId: currentProfile.uid,
           unread: (existingPeerThread?.unread || 0) + 1
         });
       } catch (err) {
