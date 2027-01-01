@@ -61,11 +61,11 @@
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
     .card { border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 11px; }
 
-    input, select, textarea {
+    input, select {
       width: 100%; background: rgba(11, 5, 9, 0.68); border: 1px solid rgba(255, 200, 215, 0.18);
       border-radius: 18px; padding: 12px 14px; color: var(--text); font-size: 14px; outline: none; font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { border-color: rgba(255, 95, 132, 0.72); }
+    input:focus, select:focus { border-color: rgba(255, 95, 132, 0.72); }
 
     button {
       border: 1px solid rgba(255, 190, 208, 0.28); border-radius: 999px; padding: 11px 15px;
@@ -95,6 +95,11 @@
     .tiny { font-size: 10px; letter-spacing: 1.4px; color: #ff8fa6; font-weight: 700; text-transform: uppercase; }
     .talk-id { font-size: 18px; font-weight: 800; margin-top: 2px; }
 
+    .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .pill-btn { padding: 7px 13px; font-size: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--rim-subtle); box-shadow: none; white-space: nowrap; }
+    .pill-btn.active { background: linear-gradient(180deg, #ff5c7c, #b91c45); border-color: rgba(255,210,225,0.45); }
+
     .search-shell { border-radius: 999px; padding: 5px 6px 5px 10px; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .search-shell input { background: transparent; border: none; padding: 8px 4px; font-size: 14px; }
     .search-shell button { padding: 9px 13px; font-size: 12.5px; white-space: nowrap; }
@@ -115,10 +120,10 @@
     .row-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .row-actions { display: flex; align-items: center; gap: 5px; }
-    .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--crimson-hot); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+    .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--crimson-hot); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
     .pin-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--rim-subtle); box-shadow: none; padding: 5px 8px; font-size: 11px; }
 
-    .thread-wrap { display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; overflow: hidden; }
+    .thread-wrap { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
     .thread-bar { border-radius: 20px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
     .thread-peer { flex: 1; min-width: 0; }
     .thread-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -135,10 +140,12 @@
     .bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 10px; opacity: 0.78; margin-top: 4px; }
     .ticks { font-size: 11px; font-weight: 700; letter-spacing: -1px; color: rgba(255,255,255,0.75); }
     .ticks.seen { color: var(--seen); }
-    .edited-tag { font-style: italic; opacity: 0.8; }
-    .fwd-tag { font-size: 10px; opacity: 0.85; margin-bottom: 3px; }
+    .tag-pill { color: #fde68a; font-weight: 700; }
     .msg-reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
     .msg-react-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,215,226,0.24); }
+    .typing-bar { font-size: 11.5px; color: #ff9ab0; padding: 0 8px; min-height: 16px; }
+    .tag-bar { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px; }
+    .tag-bar::-webkit-scrollbar { display: none; }
 
     .media-img, .media-vid { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; margin-bottom: 6px; display: block; }
     .media-audio { width: 100%; max-width: 240px; height: 36px; margin-bottom: 4px; }
@@ -148,27 +155,19 @@
     .msg-actions button { padding: 4px 9px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.1); border: 1px solid var(--rim-subtle); box-shadow: none; }
     .msg-actions button.del { color: #ff8fa6; border-color: rgba(255, 77, 109, 0.35); }
 
-    /* Echoes Story Strip (like screenshot, no archive) */
+    /* Echoes */
     .echo-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
     .echo-strip::-webkit-scrollbar { display: none; }
-    .echo-tile {
-      flex: 0 0 116px; height: 164px; border-radius: 22px; padding: 10px;
-      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden;
-    }
+    .echo-tile { flex: 0 0 116px; height: 164px; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden; }
     .echo-tile.ring-active { border-color: #ff4d6d; box-shadow: 0 0 0 1.5px rgba(255,77,109,0.65), 0 12px 26px rgba(0,0,0,0.55); }
     .echo-ring { width: 42px; height: 42px; border-radius: 999px; border: 2px solid #ff4d6d; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(159, 18, 57, 0.45); }
-
     .reaction-bar { display: flex; flex-wrap: wrap; gap: 6px; }
     .react-btn { padding: 6px 11px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--rim-subtle); box-shadow: none; }
     .react-btn.active { background: rgba(255, 77, 109, 0.32); border-color: rgba(255, 140, 165, 0.65); }
 
-    .overlay-backdrop {
-      position: fixed; inset: 0; z-index: 140; background: rgba(6, 3, 6, 0.94); backdrop-filter: blur(22px);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto;
-    }
+    .overlay-backdrop { position: fixed; inset: 0; z-index: 140; background: rgba(6, 3, 6, 0.94); backdrop-filter: blur(22px); display: flex; flex-direction: column; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; }
     .story-bars { display: flex; gap: 5px; margin-bottom: 10px; }
-    .story-bar { flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.25); overflow: hidden; }
+    .story-bar { flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.25); }
     .story-bar.done { background: #ff4d6d; }
     .sheet { border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-width: 612px; width: 100%; margin: auto; }
 
@@ -216,10 +215,6 @@
       <input id="passwordInput" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" />
       <button id="authSubmitBtn">Sign In</button>
       <button id="authToggleBtn" class="ghost">New here? Create account</button>
-      <div id="savedAccountsBox" class="hidden" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-        <div class="tiny">SAVED ACCOUNTS (QUICK SWITCH)</div>
-        <div id="savedAccountsList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-      </div>
     </div>
     <p class="sig">crafted by Venny</p>
   </section>
@@ -234,7 +229,7 @@
       <button id="menuBtn" class="icon-btn" aria-label="Open menu">☰</button>
     </div>
 
-    <!-- CHATS INBOX -->
+    <!-- CHATS & GROUPS INBOX -->
     <div id="inboxWrap" style="display:flex; flex-direction:column; gap:11px;">
       <div class="id-banner">
         <div>
@@ -242,6 +237,13 @@
           <div id="myTalkId" class="talk-id">TM--------</div>
         </div>
         <button id="copyIdBtn" class="icon-btn">Copy</button>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill-btn active" data-filter="all">All</button>
+        <button type="button" class="pill-btn" data-filter="unread">Unread</button>
+        <button type="button" class="pill-btn" data-filter="groups">Groups</button>
+        <button type="button" id="openCreateGroupBtn" class="pill-btn">+ New Group</button>
       </div>
 
       <div class="search-shell">
@@ -252,15 +254,15 @@
       <div id="chatStatus" class="status hidden"></div>
 
       <div id="pinnedSection" class="hidden">
-        <div class="section-label">Pinned Chats</div>
+        <div class="section-label">Pinned</div>
         <div id="pinnedGrid" class="pinned-grid"></div>
       </div>
 
-      <div class="section-label">All Chats</div>
+      <div class="section-label">Chats & Groups</div>
       <div id="chatList" class="chat-list"></div>
     </div>
 
-    <!-- FULL-SCREEN CONVERSATION -->
+    <!-- FULL-SCREEN DM OR GROUP THREAD -->
     <div id="threadWrap" class="thread-wrap hidden">
       <div class="thread-bar">
         <button id="backToInboxBtn" class="icon-btn">← Chats</button>
@@ -268,10 +270,12 @@
           <div id="peerName" class="thread-name"></div>
           <div id="peerIdLabel" class="thread-id"></div>
         </div>
-        <button id="openChatSettingsBtn" class="icon-btn">Chat Settings</button>
+        <button id="openThreadSettingsBtn" class="icon-btn">Settings</button>
       </div>
 
       <div id="messagesList" class="messages"></div>
+      <div id="typingIndicator" class="typing-bar"></div>
+      <div id="groupTagBar" class="tag-bar hidden"></div>
 
       <div id="chatAttachPill" class="attach-pill hidden">
         <span id="chatAttachLabel"></span>
@@ -297,7 +301,7 @@
       <div id="callsList" class="chat-list"></div>
     </div>
 
-    <!-- ECHOES TAB (Story Strip + My Echoes Sheet) -->
+    <!-- ECHOES TAB -->
     <div id="echoesPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
       <form id="echoForm" class="card" style="padding:14px; gap:10px;">
         <div class="tiny">DROP AN ECHO (2 VIEWS PER FRIEND)</div>
@@ -317,33 +321,12 @@
           <button type="button" id="clearEchoAttachBtn" class="pin-btn">Remove</button>
         </div>
       </form>
-
       <div class="section-label">Echoes · Tap a Person to Slide</div>
       <div id="echoStrip" class="echo-strip"></div>
       <div id="myEchoesList" class="chat-list"></div>
     </div>
 
-    <!-- COMMUNITY & GROUPS TAB -->
-    <div id="communityPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-      <form id="createGroupForm" class="search-shell">
-        <input id="groupNameInput" type="text" placeholder="Create a group or community..." autocomplete="off" />
-        <button type="submit">Create</button>
-      </form>
-      <div id="groupsList" class="echo-strip" style="height:auto; padding-bottom:6px;"></div>
-      <div class="card" style="gap:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="activeGroupTitle">Select a Group</strong>
-          <button type="button" id="joinGroupBtn" class="icon-btn hidden">Join</button>
-        </div>
-        <div id="groupMessages" class="messages" style="max-height:300px;"></div>
-        <form id="groupComposer" class="search-shell">
-          <input id="groupMsgInput" type="text" placeholder="Post to group..." autocomplete="off" />
-          <button type="submit">Send</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- GAMES TAB -->
+    <!-- GAMES / COMMUNITY PLACEHOLDER -->
     <div id="placeholderPanel" class="card hidden">
       <strong id="placeholderTitle"></strong>
       <p id="placeholderDesc" class="muted"></p>
@@ -364,66 +347,53 @@
         <option value="crimson">Crimson Chime (Enabled)</option>
         <option value="silent">Silent</option>
       </select>
-
       <div class="tiny">DEFAULT DISAPPEARING MESSAGES</div>
       <select id="defaultDisappearSelect">
-        <option value="0">Off</option>
-        <option value="3600">1 Hour</option>
-        <option value="86400">24 Hours</option>
-        <option value="604800">7 Days</option>
+        <option value="0">Off</option><option value="3600">1 Hour</option><option value="86400">24 Hours</option><option value="604800">7 Days</option>
       </select>
       <button id="saveSettingsBtn">Save Preferences</button>
     </div>
 
     <div class="card">
-      <div class="tiny">SWITCH ACCOUNT (UP TO 2 SAVED)</div>
+      <div class="tiny">ACCOUNTS ON DEVICE (UP TO 2)</div>
       <div id="settingsAccountsList" class="chat-list"></div>
+      <div class="tiny" style="margin-top:4px;">ADD ACCOUNT (NO LOGOUT REQUIRED)</div>
+      <input id="addAccEmail" type="email" placeholder="Other account email" />
+      <input id="addAccPass" type="password" placeholder="Other account password" />
+      <button id="addAccountBtn" type="button">+ Add Account</button>
     </div>
 
     <button id="settingsLogoutBtn" class="danger">Log out</button>
   </section>
 
-  <!-- ECHO FULLSCREEN SLIDE VIEWER -->
-  <div id="echoViewer" class="overlay-backdrop hidden">
-    <div>
-      <div id="echoStoryBars" class="story-bars"></div>
-      <div class="topbar">
-        <div id="echoViewerAuthor" class="row-title"></div>
-        <button id="closeEchoViewerBtn" class="icon-btn">Close</button>
-      </div>
-    </div>
-    <div id="echoViewerBody" class="card" style="gap:12px;"></div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <div style="display:flex; gap:8px;">
-        <button id="prevEchoBtn" class="icon-btn" style="flex:1;">← Prev</button>
-        <button id="nextEchoBtn" class="icon-btn" style="flex:1;">Next →</button>
-      </div>
-      <div class="card" style="gap:10px;">
-        <div id="echoViewerReactions" class="reaction-bar"></div>
-        <div id="echoViewerStats" class="muted"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CAMERA MODAL -->
-  <div id="cameraModal" class="overlay-backdrop hidden">
-    <div class="topbar">
-      <div class="row-title">Take Photo</div>
-      <button id="closeCameraBtn" class="icon-btn">Cancel</button>
-    </div>
-    <video id="cameraPreview" autoplay playsinline style="width:100%; max-height:65vh; border-radius:24px; background:#000; object-fit:cover;"></video>
-    <div style="display:flex; gap:10px; justify-content:center;"><button id="capturePhotoBtn">Capture Photo</button></div>
-  </div>
-
-  <!-- FORWARD MODAL -->
-  <div id="forwardModal" class="overlay-backdrop hidden">
+  <!-- CREATE GROUP MODAL -->
+  <div id="createGroupModal" class="overlay-backdrop hidden">
     <div class="sheet">
-      <div class="topbar"><div class="row-title">Forward Message</div><button id="closeForwardBtn" class="icon-btn">Close</button></div>
-      <div id="forwardTargetsList" class="chat-list"></div>
+      <div class="topbar"><div class="row-title">Create Group</div><button id="closeCreateGroupBtn" class="icon-btn">Cancel</button></div>
+      <input id="newGroupName" type="text" placeholder="Group name" />
+      <input id="newGroupMembers" type="text" placeholder="Member Talk IDs (comma separated, optional)" />
+      <button id="createGroupSubmitBtn">Create Group</button>
     </div>
   </div>
 
-  <!-- CHAT SETTINGS MODAL -->
+  <!-- GROUP SETTINGS MODAL (Admin Controls) -->
+  <div id="groupSettingsModal" class="overlay-backdrop hidden">
+    <div class="sheet">
+      <div class="topbar"><div class="row-title">Group Settings</div><button id="closeGroupSettingsBtn" class="icon-btn">Done</button></div>
+      <div id="groupMembersList" class="chat-list"></div>
+      <div id="adminControlsBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="tiny">ADD MEMBER BY TALK ID</div>
+        <div style="display:flex; gap:6px;">
+          <input id="addMemberTalkId" type="text" placeholder="TM-12345678" />
+          <button id="addMemberBtn" type="button" class="icon-btn">Add</button>
+        </div>
+        <button id="deleteGroupBtn" type="button" class="danger">Delete Group</button>
+      </div>
+      <button id="leaveGroupBtn" type="button" class="icon-btn">Leave Group</button>
+    </div>
+  </div>
+
+  <!-- DM CHAT SETTINGS MODAL -->
   <div id="chatSettingsModal" class="overlay-backdrop hidden">
     <div class="sheet">
       <div class="topbar"><div class="row-title">Chat Settings</div><button id="closeChatSettingsBtn" class="icon-btn">Done</button></div>
@@ -435,28 +405,41 @@
     </div>
   </div>
 
-  <!-- INCOMING CALL BANNER -->
-  <div id="incomingCallModal" class="card hidden" style="position:fixed; left:14px; right:14px; top:calc(16px + env(safe-area-inset-top)); z-index:150; max-width:612px; margin:0 auto;">
-    <div class="tiny">INCOMING CALL</div>
-    <strong id="incomingCallerName" style="font-size:17px;"></strong>
-    <div style="display:flex; gap:10px; margin-top:4px;">
-      <button id="acceptCallBtn" style="flex:1;">Accept</button>
-      <button id="declineCallBtn" class="icon-btn" style="flex:1;">Decline</button>
+  <!-- ECHO FULLSCREEN SLIDE VIEWER -->
+  <div id="echoViewer" class="overlay-backdrop hidden">
+    <div>
+      <div id="echoStoryBars" class="story-bars"></div>
+      <div class="topbar"><div id="echoViewerAuthor" class="row-title"></div><button id="closeEchoViewerBtn" class="icon-btn">Close</button></div>
+    </div>
+    <div id="echoViewerBody" class="card" style="gap:12px;"></div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; gap:8px;"><button id="prevEchoBtn" class="icon-btn" style="flex:1;">← Prev</button><button id="nextEchoBtn" class="icon-btn" style="flex:1;">Next →</button></div>
+      <div class="card" style="gap:10px;"><div id="echoViewerReactions" class="reaction-bar"></div><div id="echoViewerStats" class="muted"></div></div>
     </div>
   </div>
 
-  <!-- ACTIVE CALL OVERLAY -->
+  <!-- CAMERA & FORWARD MODALS -->
+  <div id="cameraModal" class="overlay-backdrop hidden">
+    <div class="topbar"><div class="row-title">Take Photo</div><button id="closeCameraBtn" class="icon-btn">Cancel</button></div>
+    <video id="cameraPreview" autoplay playsinline style="width:100%; max-height:65vh; border-radius:24px; background:#000; object-fit:cover;"></video>
+    <div style="display:flex; gap:10px; justify-content:center;"><button id="capturePhotoBtn">Capture Photo</button></div>
+  </div>
+  <div id="forwardModal" class="overlay-backdrop hidden">
+    <div class="sheet">
+      <div class="topbar"><div class="row-title">Forward To</div><button id="closeForwardBtn" class="icon-btn">Close</button></div>
+      <div id="forwardTargetsList" class="chat-list"></div>
+    </div>
+  </div>
+
+  <!-- INCOMING & ACTIVE CALLS -->
+  <div id="incomingCallModal" class="card hidden" style="position:fixed; left:14px; right:14px; top:calc(16px + env(safe-area-inset-top)); z-index:150; max-width:612px; margin:0 auto;">
+    <div class="tiny">INCOMING CALL</div><strong id="incomingCallerName" style="font-size:17px;"></strong>
+    <div style="display:flex; gap:10px; margin-top:4px;"><button id="acceptCallBtn" style="flex:1;">Accept</button><button id="declineCallBtn" class="icon-btn" style="flex:1;">Decline</button></div>
+  </div>
   <div id="callOverlay" class="call-overlay hidden">
     <div style="text-align:center;"><div id="callStatusLabel" class="tiny">CALLING...</div><h2 id="callPeerTitle" class="title" style="margin-top:4px;"></h2></div>
-    <div class="call-videos">
-      <video id="remoteVideo" autoplay playsinline></video>
-      <video id="localVideo" autoplay muted playsinline></video>
-    </div>
-    <div class="call-controls">
-      <button id="toggleMuteBtn" class="icon-btn">Mute</button>
-      <button id="toggleCamBtn" class="icon-btn">Cam Off</button>
-      <button id="endCallBtn" class="end">End Call</button>
-    </div>
+    <div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div>
+    <div class="call-controls"><button id="toggleMuteBtn" class="icon-btn">Mute</button><button id="toggleCamBtn" class="icon-btn">Cam Off</button><button id="endCallBtn" class="end">End Call</button></div>
   </div>
 
   <!-- 3D LIQUID GLASS 5-TAB DOCK -->
@@ -472,7 +455,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc, deleteDoc, Timestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, updateDoc, deleteDoc, Timestamp, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const CLOUDINARY_CLOUD_NAME = "byaf9vqk", CLOUDINARY_UPLOAD_PRESET = "bjvbqjzh";
     const REACTION_EMOJIS = ["🔥", "😂", "❤️", "👏"], MSG_REACTIONS = ["❤️", "😂", "🔥", "👍"];
@@ -490,68 +473,63 @@
     const $ = (id) => document.getElementById(id);
     const rtcConfig = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 
-    let isSignUp = false, currentProfile = null, activePeer = null, selectedMsgId = null;
+    let isSignUp = false, currentProfile = null, activeThread = null, selectedMsgId = null, inboxFilter = "all";
     let pendingEchoFile = null, pendingChatFile = null, viewOnceEnabled = false;
     let mediaRecorder = null, audioChunks = [], cameraStream = null, messageToForward = null;
     let allEchoes = [], viewerQueue = [], viewerIndex = 0;
-    let activeGroup = null, unsubGroupMsgs = null;
-    let ringtoneTimer = null, threadsMap = new Map(), chatSettingsMap = new Map();
-    let unsubscribeMessages = null, unsubscribeThreads = null, unsubscribeEchoes = null, unsubscribeChatMeta = null, unsubscribeGroups = null;
-    let pc = null, localStream = null, activeCallId = null, incomingCallDoc = null;
-    let unsubscribeIncoming = null, unsubscribeCallDoc = null, unsubscribeCandidates = null, pendingIceCandidates = [], remoteDescriptionReady = false;
+    let threadsMap = new Map(), groupsMap = new Map(), usersCache = new Map(), chatSettingsMap = new Map();
+    let unsubMsgs = null, unsubThreads = null, unsubGroups = null, unsubEchoes = null, unsubChatMeta = null, unsubIncoming = null;
+    let typingTimer = null, ringtoneTimer = null;
+    let pc = null, localStream = null, activeCallId = null, incomingCallDoc = null, unsubCallDoc = null, unsubCands = null, pendingIce = [], remoteReady = false;
 
     const makeTalkId = () => "TM-" + Math.floor(10000000 + Math.random() * 90000000);
     const roomIdFor = (a, b) => [a, b].sort().join("_");
     const initials = (name) => (name || "TM").trim().slice(0, 2).toUpperCase();
     const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-    function getLocalEchoViews(uid) {
-      try { return JSON.parse(localStorage.getItem(`${ECHO_VIEWS_KEY}_${uid}`) || "{}"); } catch { return {}; }
-    }
-    function setLocalEchoViews(uid, echoId, count) {
-      const map = getLocalEchoViews(uid);
-      map[echoId] = count;
-      localStorage.setItem(`${ECHO_VIEWS_KEY}_${uid}`, JSON.stringify(map));
+    function highlightTags(text) {
+      return escapeHtml(text).replace(/(@all|@[A-Za-z0-9_]+)/g, '<span class="tag-pill">$1</span>');
     }
 
-    function getAppSettings() {
-      try { return Object.assign({ ringtone: "crimson", defaultDisappearSec: 0 }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch { return { ringtone: "crimson", defaultDisappearSec: 0 }; }
-    }
-    function saveAppSettings(next) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); }
+    function getAppSettings() { try { return Object.assign({ ringtone: "crimson", defaultDisappearSec: 0 }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch { return { ringtone: "crimson", defaultDisappearSec: 0 }; } }
+    function saveAppSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
     function getSavedAccounts() { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"); } catch { return []; } }
-    function rememberAccount(email, password, displayName, talkId) {
+    function rememberAccount(email, password, displayName) {
       if (!email || !password) return;
       let list = getSavedAccounts().filter((a) => a.email.toLowerCase() !== email.toLowerCase());
-      list.unshift({ email, password, displayName: displayName || email, talkId: talkId || "" });
+      list.unshift({ email, password, displayName: displayName || email });
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, 2)));
-      renderSavedAccounts();
+      renderAccountsList();
     }
-    function renderSavedAccounts() {
+    function renderAccountsList() {
       const list = getSavedAccounts();
-      $("savedAccountsBox").classList.toggle("hidden", list.length === 0);
-      $("savedAccountsList").innerHTML = "";
       $("settingsAccountsList").innerHTML = "";
+      if (!list.length) { $("settingsAccountsList").innerHTML = `<div class="muted">No saved accounts yet.</div>`; return; }
       list.forEach((acc) => {
-        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "icon-btn"; b1.textContent = acc.displayName;
-        b1.addEventListener("click", () => switchToAccount(acc));
-        $("savedAccountsList").appendChild(b1);
-
         const row = document.createElement("div"); row.className = "chat-row";
         const isCur = currentProfile?.email?.toLowerCase() === acc.email.toLowerCase();
         row.innerHTML = `<div class="row-meta"><div class="row-title">${escapeHtml(acc.displayName)}</div><div class="row-sub">${escapeHtml(acc.email)}</div></div>`;
-        const b2 = document.createElement("button"); b2.type = "button"; b2.className = "icon-btn"; b2.textContent = isCur ? "Active" : "Switch"; b2.disabled = isCur;
-        b2.addEventListener("click", () => switchToAccount(acc));
-        row.appendChild(b2);
-        $("settingsAccountsList").appendChild(row);
+        const b = document.createElement("button"); b.type = "button"; b.className = "icon-btn"; b.textContent = isCur ? "Active" : "Switch"; b.disabled = isCur;
+        b.addEventListener("click", async () => {
+          try { await signOut(auth); await signInWithEmailAndPassword(auth, acc.email, acc.password); $("backFromSettingsBtn").click(); } catch (err) { alert(err?.message || "Switch failed."); }
+        });
+        row.appendChild(b); $("settingsAccountsList").appendChild(row);
       });
     }
-    async function switchToAccount(acc) {
-      try { await signOut(auth); await signInWithEmailAndPassword(auth, acc.email, acc.password); $("backFromSettingsBtn").click(); } catch (err) { alert(err?.message || "Switch failed."); }
-    }
+    $("addAccountBtn").addEventListener("click", async () => {
+      const email = $("addAccEmail").value.trim(), pass = $("addAccPass").value;
+      if (!email || pass.length < 6) return alert("Enter email and 6+ char password.");
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        rememberAccount(email, pass, snap.data()?.displayName || email);
+        $("addAccEmail").value = ""; $("addAccPass").value = "";
+        $("backFromSettingsBtn").click();
+      } catch (err) { alert(err?.message || "Could not add account."); }
+    });
 
     function playRingtone() {
-      stopRingtone();
-      if (getAppSettings().ringtone === "silent") return;
+      stopRingtone(); if (getAppSettings().ringtone === "silent") return;
       const ringOnce = () => {
         try {
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -564,364 +542,230 @@
       ringOnce(); ringtoneTimer = setInterval(ringOnce, 1800);
     }
     function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
-
-    function showStatus(el, msg) { el.classList.toggle("hidden", !msg); el.textContent = msg || ""; }
     function formatTime(ms) {
-      if (!ms) return "";
-      const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (!ms) return ""; const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
       if (s < 60) return "Just now"; if (s < 3600) return `${Math.floor(s / 60)}m`; if (s < 86400) return `${Math.floor(s / 3600)}h`;
       return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
     }
     async function uploadToCloudinary(file, folder) {
       const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET); fd.append("folder", `talk-more/${folder}`);
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
-      if (!res.ok) throw new Error("Upload failed.");
-      const d = await res.json();
+      if (!res.ok) throw new Error("Upload failed."); const d = await res.json();
       return { url: d.secure_url, resourceType: d.resource_type || "raw", fileName: file.name || "attachment" };
     }
 
-    /* 3-Line Menu -> Full Settings Screen */
+    /* 3-Line Menu & Settings Screen */
     $("menuBtn").addEventListener("click", () => {
-      const s = getAppSettings();
-      $("ringtoneSelect").value = s.ringtone;
-      $("defaultDisappearSelect").value = String(s.defaultDisappearSec);
-      renderSavedAccounts();
-      $("appView").classList.add("hidden"); $("dock").classList.add("hidden"); $("settingsScreen").classList.remove("hidden");
+      const s = getAppSettings(); $("ringtoneSelect").value = s.ringtone; $("defaultDisappearSelect").value = String(s.defaultDisappearSec);
+      renderAccountsList(); $("appView").classList.add("hidden"); $("dock").classList.add("hidden"); $("settingsScreen").classList.remove("hidden");
     });
-    $("backFromSettingsBtn").addEventListener("click", () => {
-      $("settingsScreen").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden");
-    });
-    $("saveSettingsBtn").addEventListener("click", () => {
-      saveAppSettings({ ringtone: $("ringtoneSelect").value, defaultDisappearSec: Number($("defaultDisappearSelect").value || 0) });
-      alert("Settings saved.");
-    });
+    $("backFromSettingsBtn").addEventListener("click", () => { $("settingsScreen").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden"); });
+    $("saveSettingsBtn").addEventListener("click", () => { saveAppSettings({ ringtone: $("ringtoneSelect").value, defaultDisappearSec: Number($("defaultDisappearSelect").value || 0) }); alert("Saved."); });
     $("settingsLogoutBtn").addEventListener("click", () => { $("backFromSettingsBtn").click(); signOut(auth); });
 
-    /* Attachments, Camera & Voice Notes */
-    function updateChatAttachPill() {
-      $("chatAttachPill").classList.toggle("hidden", !pendingChatFile);
-      $("chatAttachLabel").textContent = pendingChatFile ? `Attached: ${pendingChatFile.name}` : "";
-      $("toggleViewOnceBtn").textContent = `View Once: ${viewOnceEnabled ? "ON" : "OFF"}`;
-    }
-    $("toggleViewOnceBtn").addEventListener("click", () => { viewOnceEnabled = !viewOnceEnabled; updateChatAttachPill(); });
-    $("chatAttachBtn").addEventListener("click", () => $("chatFileInput").click());
-    $("chatFileInput").addEventListener("change", () => { pendingChatFile = $("chatFileInput").files?.[0] || null; updateChatAttachPill(); });
-    $("clearChatAttachBtn").addEventListener("click", () => { pendingChatFile = null; viewOnceEnabled = false; $("chatFileInput").value = ""; updateChatAttachPill(); });
-
-    $("cameraBtn").addEventListener("click", async () => {
-      try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); $("cameraPreview").srcObject = cameraStream; $("cameraModal").classList.remove("hidden"); } catch (err) { alert(err?.message || "Camera unavailable."); }
-    });
-    $("closeCameraBtn").addEventListener("click", () => { if (cameraStream) { cameraStream.getTracks().forEach((t) => t.stop()); cameraStream = null; } $("cameraModal").classList.add("hidden"); });
-    $("capturePhotoBtn").addEventListener("click", () => {
-      const vid = $("cameraPreview"), canvas = document.createElement("canvas");
-      canvas.width = vid.videoWidth || 640; canvas.height = vid.videoHeight || 480;
-      canvas.getContext("2d").drawImage(vid, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => { if (blob) { pendingChatFile = new File([blob], `photo_${Date.now()}.jpg`, { type: "image/jpeg" }); updateChatAttachPill(); } $("closeCameraBtn").click(); }, "image/jpeg", 0.88);
-    });
-    $("voiceBtn").addEventListener("click", async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); $("voiceBtn").textContent = "Mic"; return; }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = []; mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => e.data.size && audioChunks.push(e.data);
-        mediaRecorder.onstop = () => { stream.getTracks().forEach((t) => t.stop()); pendingChatFile = new File([new Blob(audioChunks, { type: "audio/webm" })], `voice_${Date.now()}.webm`, { type: "audio/webm" }); updateChatAttachPill(); };
-        mediaRecorder.start(); $("voiceBtn").textContent = "Stop";
-      } catch (err) { alert(err?.message || "Mic unavailable."); }
+    /* Filter Pills */
+    document.querySelectorAll(".pill-btn[data-filter]").forEach((b) => {
+      b.addEventListener("click", () => {
+        inboxFilter = b.dataset.filter;
+        document.querySelectorAll(".pill-btn[data-filter]").forEach((x) => x.classList.toggle("active", x === b));
+        renderInbox();
+      });
     });
 
-    /* Echoes: Grouped Strip + Fullscreen Swipe Viewer + 2-View Limit */
-    $("echoMediaBtn").addEventListener("click", () => $("echoMediaInput").click());
-    $("echoMediaInput").addEventListener("change", () => { pendingEchoFile = $("echoMediaInput").files?.[0] || null; $("echoAttachPill").classList.toggle("hidden", !pendingEchoFile); $("echoAttachLabel").textContent = pendingEchoFile ? `Media: ${pendingEchoFile.name}` : ""; });
-    $("clearEchoAttachBtn").addEventListener("click", () => { pendingEchoFile = null; $("echoMediaInput").value = ""; $("echoAttachPill").classList.add("hidden"); });
-
-    function echoViewsForUser(d, uid) {
-      const remoteCount = Number(d.viewCounts?.[uid] || 0);
-      const localCount = Number(getLocalEchoViews(uid)[d.id] || 0);
-      return Math.max(remoteCount, localCount);
-    }
-
-    function canViewEcho(d) {
-      if (!currentProfile || !d) return false;
-      if (d.uid === currentProfile.uid) return true;
-      if (echoViewsForUser(d, currentProfile.uid) >= 2) return false;
-      const aud = d.audience || "everyone";
-      if (aud === "everyone") return true;
-      if (aud === "chats") return Array.isArray(d.allowedUids) && d.allowedUids.includes(currentProfile.uid);
-      return false;
-    }
-
-    function renderEchoesUI() {
-      const visible = allEchoes.filter(canViewEcho);
-      const byOwner = new Map();
-      visible.forEach((d) => {
-        if (!byOwner.has(d.uid)) byOwner.set(d.uid, { uid: d.uid, displayName: d.displayName || "Talker", items: [] });
-        byOwner.get(d.uid).items.push(d);
+    /* Inbox (DMs + Groups with Number Badges) */
+    function renderInbox() {
+      const rows = [];
+      threadsMap.forEach((t) => rows.push({ kind: "dm", id: t.peerUid, name: t.peerName, sub: t.lastMessage || t.peerTalkId, unread: Number(t.unread || 0), pinned: Boolean(t.pinned), updatedAtMs: t.updatedAtMs || 0, raw: t }));
+      groupsMap.forEach((g) => {
+        const unread = Number(g.unreadBy?.[currentProfile?.uid] || 0);
+        rows.push({ kind: "group", id: g.id, name: g.name, sub: g.lastMessage || `${(g.members || []).length} members`, unread, pinned: false, updatedAtMs: g.updatedAtMs || 0, raw: g });
       });
 
-      $("echoStrip").innerHTML = "";
-      const mine = allEchoes.filter((d) => d.uid === currentProfile?.uid);
-      const myTile = document.createElement("div");
-      myTile.className = "echo-tile ring-active";
-      myTile.innerHTML = `<div class="echo-ring">+</div><div><div class="row-title">My Echoes</div><div class="tiny">${mine.length} active</div></div>`;
-      myTile.addEventListener("click", () => { if (mine.length) openEchoSlideViewer(mine, 0); });
-      $("echoStrip").appendChild(myTile);
+      const filtered = rows.filter((r) => inboxFilter === "unread" ? r.unread > 0 : inboxFilter === "groups" ? r.kind === "group" : true)
+        .sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.updatedAtMs - a.updatedAtMs));
 
-      [...byOwner.values()].forEach((group) => {
-        if (group.uid === currentProfile?.uid) return;
-        const tile = document.createElement("div");
-        tile.className = "echo-tile ring-active";
-        tile.innerHTML = `<div class="echo-ring">${initials(group.displayName)}</div><div><div class="row-title">${escapeHtml(group.displayName)}</div><div class="tiny">${group.items.length} echo</div></div>`;
-        tile.addEventListener("click", () => openEchoSlideViewer(group.items, 0));
-        $("echoStrip").appendChild(tile);
-      });
-
-      $("myEchoesList").innerHTML = "";
-      mine.forEach((d) => {
-        const row = document.createElement("div"); row.className = "chat-row";
-        const uniqueViewers = (d.viewedBy || []).length;
-        const totalViews = Object.values(d.viewCounts || {}).reduce((a, b) => a + Number(b || 0), 0);
-        row.innerHTML = `<div class="avatar">${initials(d.displayName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(d.text || d.mediaType || "Echo")}</div><div class="row-sub">${uniqueViewers} viewer(s) · ${totalViews} views</div></div>`;
-        const del = document.createElement("button"); del.type = "button"; del.className = "pin-btn"; del.textContent = "Delete";
-        del.addEventListener("click", async (e) => { e.stopPropagation(); await deleteDoc(doc(db, "echoes", d.id)); });
-        row.appendChild(del);
-        row.addEventListener("click", () => openEchoSlideViewer(mine, mine.indexOf(d)));
-        $("myEchoesList").appendChild(row);
-      });
-    }
-
-    async function openEchoSlideViewer(items, startIdx) {
-      viewerQueue = items.filter(canViewEcho);
-      if (!viewerQueue.length) return;
-      viewerIndex = Math.max(0, Math.min(startIdx, viewerQueue.length - 1));
-      $("echoViewer").classList.remove("hidden");
-      await renderCurrentEchoSlide();
-    }
-
-    async function renderCurrentEchoSlide() {
-      const d = viewerQueue[viewerIndex];
-      if (!d || !currentProfile) return;
-      const isMine = d.uid === currentProfile.uid;
-
-      if (!isMine) {
-        const nextLocal = echoViewsForUser(d, currentProfile.uid) + 1;
-        setLocalEchoViews(currentProfile.uid, d.id, nextLocal);
-        await updateDoc(doc(db, "echoes", d.id), {
-          [`viewCounts.${currentProfile.uid}`]: increment(1),
-          viewedBy: arrayUnion(currentProfile.uid)
-        }).catch(() => {});
-        d.viewCounts = { ...(d.viewCounts || {}), [currentProfile.uid]: nextLocal };
-      }
-
-      $("echoStoryBars").innerHTML = viewerQueue.map((_, i) => `<div class="story-bar ${i <= viewerIndex ? "done" : ""}"></div>`).join("");
-      $("echoViewerAuthor").textContent = `${d.displayName || "Talker"} (${viewerIndex + 1}/${viewerQueue.length})`;
-
-      let mediaHtml = "";
-      if (d.mediaUrl) {
-        mediaHtml = d.mediaType === "video"
-          ? `<video class="media-vid" src="${escapeHtml(d.mediaUrl)}" controls playsinline autoplay></video>`
-          : `<img class="media-img" src="${escapeHtml(d.mediaUrl)}" alt="Echo" />`;
-      }
-      $("echoViewerBody").innerHTML = `${mediaHtml}<div style="font-size:16px; line-height:1.5;">${escapeHtml(d.text || "")}</div>`;
-
-      const bar = $("echoViewerReactions"); bar.innerHTML = "";
-      REACTION_EMOJIS.forEach((emoji) => {
-        const voters = Array.isArray(d.reactions?.[emoji]) ? d.reactions[emoji] : [];
-        const active = voters.includes(currentProfile.uid);
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "react-btn" + (active ? " active" : "");
-        btn.textContent = `${emoji} ${voters.length || ""}`.trim();
-        btn.addEventListener("click", async () => {
-          const next = active ? voters.filter((u) => u !== currentProfile.uid) : [...voters, currentProfile.uid];
-          await updateDoc(doc(db, "echoes", d.id), { [`reactions.${emoji}`]: next });
-          d.reactions = { ...(d.reactions || {}), [emoji]: next };
-          renderCurrentEchoSlide();
-        });
-        bar.appendChild(btn);
-      });
-
-      if (isMine) {
-        const total = Object.values(d.viewCounts || {}).reduce((a, b) => a + Number(b || 0), 0);
-        $("echoViewerStats").textContent = `Owner: ${(d.viewedBy || []).length} unique viewer(s) · ${total} total views`;
-      } else {
-        const left = Math.max(0, 2 - echoViewsForUser(d, currentProfile.uid));
-        $("echoViewerStats").textContent = `Views left for you: ${left}`;
-      }
-    }
-
-    let touchStartX = 0;
-    $("echoViewer").addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-    $("echoViewer").addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      if (dx < -45 && viewerIndex < viewerQueue.length - 1) { viewerIndex++; renderCurrentEchoSlide(); }
-      if (dx > 45 && viewerIndex > 0) { viewerIndex--; renderCurrentEchoSlide(); }
-    });
-    $("prevEchoBtn").addEventListener("click", () => { if (viewerIndex > 0) { viewerIndex--; renderCurrentEchoSlide(); } });
-    $("nextEchoBtn").addEventListener("click", () => { if (viewerIndex < viewerQueue.length - 1) { viewerIndex++; renderCurrentEchoSlide(); } else { $("closeEchoViewerBtn").click(); } });
-    $("closeEchoViewerBtn").addEventListener("click", () => { $("echoViewer").classList.add("hidden"); renderEchoesUI(); });
-
-    function subscribeEchoes() {
-      if (unsubscribeEchoes) unsubscribeEchoes();
-      unsubscribeEchoes = onSnapshot(query(collection(db, "echoes"), orderBy("createdAt", "desc")), (snap) => {
-        allEchoes = [];
-        snap.forEach((docSnap) => allEchoes.push({ id: docSnap.id, ...docSnap.data() }));
-        renderEchoesUI();
-      });
-    }
-
-    $("echoForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentProfile) return;
-      const text = $("echoInput").value.trim();
-      if (!text && !pendingEchoFile) return;
-      const btn = $("echoForm").querySelector('button[type="submit"]'); btn.disabled = true;
-      try {
-        let mediaUrl = "", mediaType = "";
-        if (pendingEchoFile) { const up = await uploadToCloudinary(pendingEchoFile, "echoes"); mediaUrl = up.url; mediaType = up.resourceType; }
-        const audience = $("echoAudience").value;
-        await addDoc(collection(db, "echoes"), {
-          uid: currentProfile.uid, displayName: currentProfile.displayName, talkId: currentProfile.talkId,
-          text, mediaUrl, mediaType, audience, allowedUids: audience === "chats" ? [...threadsMap.keys()] : [],
-          reactions: {}, viewedBy: [], viewCounts: {}, createdAt: serverTimestamp()
-        });
-        $("echoInput").value = ""; pendingEchoFile = null; $("echoMediaInput").value = ""; $("echoAttachPill").classList.add("hidden");
-      } catch (err) { alert(err?.message || "Could not post Echo."); }
-      finally { btn.disabled = false; }
-    });
-
-    /* Community & Groups */
-    function subscribeGroups() {
-      if (unsubscribeGroups) unsubscribeGroups();
-      unsubscribeGroups = onSnapshot(query(collection(db, "communities"), orderBy("createdAt", "desc")), (snap) => {
-        $("groupsList").innerHTML = "";
-        snap.forEach((docSnap) => {
-          const g = { id: docSnap.id, ...docSnap.data() };
-          const tile = document.createElement("div"); tile.className = "echo-tile"; tile.style.height = "92px"; tile.style.flex = "0 0 150px";
-          tile.innerHTML = `<div class="row-title">${escapeHtml(g.name)}</div><div class="tiny">${(g.members || []).length} members</div>`;
-          tile.addEventListener("click", () => selectGroup(g));
-          $("groupsList").appendChild(tile);
-          if (!activeGroup) selectGroup(g);
-        });
-      });
-    }
-    function selectGroup(g) {
-      activeGroup = g;
-      $("activeGroupTitle").textContent = g.name;
-      const isMember = Array.isArray(g.members) && g.members.includes(currentProfile?.uid);
-      $("joinGroupBtn").classList.toggle("hidden", isMember);
-      if (unsubGroupMsgs) unsubGroupMsgs();
-      unsubGroupMsgs = onSnapshot(query(collection(db, "communities", g.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
-        $("groupMessages").innerHTML = "";
-        snap.forEach((d) => {
-          const m = d.data();
-          const row = document.createElement("div"); row.className = "bubble " + (m.senderId === currentProfile?.uid ? "mine" : "theirs");
-          row.innerHTML = `<div class="tiny">${escapeHtml(m.senderName || "Member")}</div><div>${escapeHtml(m.text || "")}</div>`;
-          $("groupMessages").appendChild(row);
-        });
-        $("groupMessages").scrollTop = $("groupMessages").scrollHeight;
-      });
-    }
-    $("joinGroupBtn").addEventListener("click", async () => {
-      if (!activeGroup || !currentProfile) return;
-      await updateDoc(doc(db, "communities", activeGroup.id), { members: arrayUnion(currentProfile.uid) });
-      $("joinGroupBtn").classList.add("hidden");
-    });
-    $("createGroupForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = $("groupNameInput").value.trim();
-      if (!name || !currentProfile) return;
-      const ref = await addDoc(collection(db, "communities"), { name, ownerId: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() });
-      $("groupNameInput").value = "";
-      selectGroup({ id: ref.id, name, members: [currentProfile.uid] });
-    });
-    $("groupComposer").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = $("groupMsgInput").value.trim();
-      if (!text || !activeGroup || !currentProfile) return;
-      $("groupMsgInput").value = "";
-      await addDoc(collection(db, "communities", activeGroup.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text, createdAt: serverTimestamp() });
-    });
-
-    /* Inbox, Threads, Reactions, Forward, View-Once, Disappearing */
-    function renderCallsList() {
-      $("callsList").innerHTML = "";
-      const peers = [...threadsMap.values()];
-      if (!peers.length) { $("callsList").innerHTML = `<div class="card"><strong style="font-size:14px;">No contacts yet</strong></div>`; return; }
-      peers.forEach((p) => {
-        const row = document.createElement("div"); row.className = "chat-row";
-        row.innerHTML = `<div class="avatar">${initials(p.peerName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(p.peerName)}</div><div class="row-sub">${escapeHtml(p.peerTalkId || "")}</div></div><div class="row-actions"><button type="button" class="pin-btn voice-btn">Voice</button><button type="button" class="pin-btn video-btn">Video</button></div>`;
-        row.querySelector(".voice-btn").addEventListener("click", () => startCall(p, false));
-        row.querySelector(".video-btn").addEventListener("click", () => startCall(p, true));
-        $("callsList").appendChild(row);
-      });
-    }
-
-    function renderThreads() {
-      const all = [...threadsMap.values()].sort((a, b) => (Boolean(a.pinned) !== Boolean(b.pinned) ? (a.pinned ? -1 : 1) : (b.updatedAtMs || 0) - (a.updatedAtMs || 0)));
-      const pinned = all.filter((t) => t.pinned).slice(0, 4);
+      const pinned = filtered.filter((r) => r.pinned).slice(0, 4);
       $("pinnedSection").classList.toggle("hidden", !pinned.length);
       $("pinnedGrid").innerHTML = "";
-      pinned.forEach((t) => {
+      pinned.forEach((r) => {
         const card = document.createElement("div"); card.className = "pinned-card";
-        card.innerHTML = `<div class="pinned-top"><div class="avatar" style="width:32px;height:32px;font-size:12px;">${initials(t.peerName)}</div>${t.unread ? `<span class="badge">${t.unread}</span>` : `<span class="tiny">${formatTime(t.updatedAtMs)}</span>`}</div><div><div class="pinned-name">${escapeHtml(t.peerName)}</div><div class="pinned-sub">${escapeHtml(t.lastMessage || t.peerTalkId)}</div></div>`;
-        card.addEventListener("click", () => openThread(t));
+        card.innerHTML = `<div class="pinned-top"><div class="avatar" style="width:32px;height:32px;font-size:12px;">${initials(r.name)}</div>${r.unread ? `<span class="badge">${r.unread}</span>` : `<span class="tiny">${formatTime(r.updatedAtMs)}</span>`}</div><div><div class="pinned-name">${escapeHtml(r.name)}</div><div class="pinned-sub">${escapeHtml(r.sub)}</div></div>`;
+        card.addEventListener("click", () => r.kind === "group" ? openGroupThread(r.raw) : openDmThread(r.raw));
         $("pinnedGrid").appendChild(card);
       });
 
       $("chatList").innerHTML = "";
-      if (!all.length) { $("chatList").innerHTML = `<div class="card"><strong style="font-size:14px;">No chats yet</strong><p class="muted">Enter a Talk ID above to start.</p></div>`; return; }
-      all.forEach((t) => {
+      if (!filtered.length) { $("chatList").innerHTML = `<div class="card"><strong style="font-size:14px;">Nothing here</strong></div>`; return; }
+      filtered.forEach((r) => {
         const row = document.createElement("div"); row.className = "chat-row";
-        row.innerHTML = `<div class="avatar">${initials(t.peerName)}</div><div class="row-meta"><div class="row-top"><div class="row-title">${escapeHtml(t.peerName)}</div><span class="tiny">${formatTime(t.updatedAtMs) || escapeHtml(t.peerTalkId)}</span></div><div class="row-sub">${escapeHtml(t.lastMessage || "Tap to open chat")}</div></div><div class="row-actions">${t.unread ? `<span class="badge">${t.unread}</span>` : ""}<button type="button" class="pin-btn">${t.pinned ? "Unpin" : "Pin"}</button></div>`;
-        row.addEventListener("click", () => openThread(t));
-        row.querySelector(".pin-btn").addEventListener("click", async (e) => { e.stopPropagation(); await updateDoc(doc(db, "users", currentProfile.uid, "threads", t.peerUid), { pinned: !t.pinned }); });
+        row.innerHTML = `<div class="avatar">${r.kind === "group" ? "👥" : initials(r.name)}</div><div class="row-meta"><div class="row-top"><div class="row-title">${escapeHtml(r.name)}</div><span class="tiny">${formatTime(r.updatedAtMs)}</span></div><div class="row-sub">${escapeHtml(r.sub)}</div></div><div class="row-actions">${r.unread ? `<span class="badge">${r.unread}</span>` : ""}${r.kind === "dm" ? `<button type="button" class="pin-btn">${r.pinned ? "Unpin" : "Pin"}</button>` : ""}</div>`;
+        row.addEventListener("click", () => r.kind === "group" ? openGroupThread(r.raw) : openDmThread(r.raw));
+        if (r.kind === "dm") row.querySelector(".pin-btn").addEventListener("click", async (e) => { e.stopPropagation(); await updateDoc(doc(db, "users", currentProfile.uid, "threads", r.id), { pinned: !r.pinned }); });
         $("chatList").appendChild(row);
       });
     }
 
     function subscribeInbox(uid) {
-      if (unsubscribeThreads) unsubscribeThreads();
-      unsubscribeThreads = onSnapshot(collection(db, "users", uid, "threads"), (snap) => {
+      if (unsubThreads) unsubThreads();
+      unsubThreads = onSnapshot(collection(db, "users", uid, "threads"), (snap) => {
         threadsMap.clear();
         snap.forEach((d) => { const data = d.data() || {}; threadsMap.set(d.id, { peerUid: d.id, ...data, updatedAtMs: data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now() }); });
-        renderThreads(); renderCallsList();
+        renderInbox(); renderCallsList();
+      });
+      if (unsubGroups) unsubGroups();
+      unsubGroups = onSnapshot(query(collection(db, "communities"), where("members", "array-contains", uid)), (snap) => {
+        groupsMap.clear();
+        snap.forEach((d) => { const data = d.data() || {}; groupsMap.set(d.id, { id: d.id, ...data, updatedAtMs: data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now() }); });
+        renderInbox();
+        if (activeThread?.kind === "group" && groupsMap.has(activeThread.id)) activeThread = { kind: "group", ...groupsMap.get(activeThread.id) };
       });
     }
 
-    async function upsertThread(ownerUid, peerUid, patch) {
-      await setDoc(doc(db, "users", ownerUid, "threads", peerUid), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
+    /* Group Creation & Admin Controls */
+    $("openCreateGroupBtn").addEventListener("click", () => $("createGroupModal").classList.remove("hidden"));
+    $("closeCreateGroupBtn").addEventListener("click", () => $("createGroupModal").classList.add("hidden"));
+    $("createGroupSubmitBtn").addEventListener("click", async () => {
+      const name = $("newGroupName").value.trim();
+      if (!name || !currentProfile) return;
+      const ids = $("newGroupMembers").value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+      const memberUids = [currentProfile.uid];
+      for (const tid of ids) {
+        const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", tid)));
+        snap.forEach((u) => { if (!memberUids.includes(u.id)) memberUids.push(u.id); });
+      }
+      const ref = await addDoc(collection(db, "communities"), {
+        name, ownerId: currentProfile.uid, admins: [currentProfile.uid], members: memberUids,
+        typing: {}, unreadBy: {}, lastMessage: "Group created", updatedAt: serverTimestamp()
+      });
+      $("newGroupName").value = ""; $("newGroupMembers").value = ""; $("createGroupModal").classList.add("hidden");
+      openGroupThread({ id: ref.id, name, admins: [currentProfile.uid], members: memberUids });
+    });
+
+    async function loadUserProfiles(uids) {
+      for (const uid of uids) {
+        if (!usersCache.has(uid)) {
+          const s = await getDoc(doc(db, "users", uid));
+          if (s.exists()) usersCache.set(uid, s.data());
+        }
+      }
     }
 
-    async function openThread(peer) {
-      if (!currentProfile || !peer) return;
-      const peerUid = peer.peerUid || peer.uid;
-      activePeer = { uid: peerUid, displayName: peer.peerName || peer.displayName || "Talker", talkId: peer.peerTalkId || peer.talkId || "" };
-      selectedMsgId = null;
-      $("peerName").textContent = activePeer.displayName; $("peerIdLabel").textContent = activePeer.talkId;
-      $("topbar").classList.add("hidden"); $("appView").classList.add("in-thread"); $("inboxWrap").classList.add("hidden");
-      $("callsPanel").classList.add("hidden"); $("echoesPanel").classList.add("hidden"); $("communityPanel").classList.add("hidden"); $("placeholderPanel").classList.add("hidden");
+    async function openGroupSettingsModal() {
+      if (!activeThread || activeThread.kind !== "group") return;
+      const g = groupsMap.get(activeThread.id) || activeThread;
+      const isAdmin = (g.admins || []).includes(currentProfile.uid);
+      $("adminControlsBox").classList.toggle("hidden", !isAdmin);
+      await loadUserProfiles(g.members || []);
+      $("groupMembersList").innerHTML = "";
+      (g.members || []).forEach((uid) => {
+        const u = usersCache.get(uid) || { displayName: uid };
+        const memberIsAdmin = (g.admins || []).includes(uid);
+        const row = document.createElement("div"); row.className = "chat-row";
+        row.innerHTML = `<div class="avatar">${initials(u.displayName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(u.displayName)}</div><div class="row-sub">${memberIsAdmin ? "Admin" : "Member"}</div></div>`;
+        if (isAdmin && uid !== currentProfile.uid) {
+          const prom = document.createElement("button"); prom.type = "button"; prom.className = "pin-btn"; prom.textContent = memberIsAdmin ? "Demote" : "Make Admin";
+          prom.addEventListener("click", async () => { await updateDoc(doc(db, "communities", g.id), { admins: memberIsAdmin ? arrayRemove(uid) : arrayUnion(uid) }); openGroupSettingsModal(); });
+          const rem = document.createElement("button"); rem.type = "button"; rem.className = "pin-btn"; rem.textContent = "Remove";
+          rem.addEventListener("click", async () => { await updateDoc(doc(db, "communities", g.id), { members: arrayRemove(uid), admins: arrayRemove(uid) }); openGroupSettingsModal(); });
+          row.appendChild(prom); row.appendChild(rem);
+        }
+        $("groupMembersList").appendChild(row);
+      });
+      $("groupSettingsModal").classList.remove("hidden");
+    }
+    $("closeGroupSettingsBtn").addEventListener("click", () => $("groupSettingsModal").classList.add("hidden"));
+    $("addMemberBtn").addEventListener("click", async () => {
+      const tid = $("addMemberTalkId").value.trim().toUpperCase(); if (!tid || !activeThread) return;
+      const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", tid)));
+      if (snap.empty) return alert("Talk ID not found.");
+      const uid = snap.docs[0].id; usersCache.set(uid, snap.docs[0].data());
+      await updateDoc(doc(db, "communities", activeThread.id), { members: arrayUnion(uid) });
+      $("addMemberTalkId").value = ""; openGroupSettingsModal();
+    });
+    $("leaveGroupBtn").addEventListener("click", async () => {
+      if (!activeThread) return;
+      await updateDoc(doc(db, "communities", activeThread.id), { members: arrayRemove(currentProfile.uid), admins: arrayRemove(currentProfile.uid) });
+      $("groupSettingsModal").classList.add("hidden"); $("backToInboxBtn").click();
+    });
+    $("deleteGroupBtn").addEventListener("click", async () => {
+      if (!activeThread || !confirm("Delete this group for everyone?")) return;
+      const id = activeThread.id; $("groupSettingsModal").classList.add("hidden"); $("backToInboxBtn").click();
+      await deleteDoc(doc(db, "communities", id));
+    });
+
+    /* Open DM or Group Thread + Live Typing + Tagging */
+    async function openDmThread(peer) {
+      activeThread = { kind: "dm", peerUid: peer.peerUid || peer.uid, name: peer.peerName || peer.displayName, talkId: peer.peerTalkId || peer.talkId || "" };
+      $("peerName").textContent = activeThread.name; $("peerIdLabel").textContent = activeThread.talkId;
+      $("groupTagBar").classList.add("hidden");
+      showThreadShell();
+      await setDoc(doc(db, "users", currentProfile.uid, "threads", activeThread.peerUid), { unread: 0 }, { merge: true });
+      const room = roomIdFor(currentProfile.uid, activeThread.peerUid);
+      subscribeMeta(doc(db, "chats", room), false);
+      subscribeMessages(collection(db, "chats", room, "messages"), room, false);
+    }
+
+    async function openGroupThread(group) {
+      activeThread = { kind: "group", ...group };
+      $("peerName").textContent = group.name; $("peerIdLabel").textContent = `${(group.members || []).length} members`;
+      await loadUserProfiles(group.members || []);
+      const tagBar = $("groupTagBar"); tagBar.innerHTML = ""; tagBar.classList.remove("hidden");
+      const allChip = document.createElement("button"); allChip.type = "button"; allChip.className = "pin-btn"; allChip.textContent = "@all";
+      allChip.addEventListener("click", () => { $("messageInput").value = ($("messageInput").value + " @all").trimStart() + " "; $("messageInput").focus(); });
+      tagBar.appendChild(allChip);
+      (group.members || []).forEach((uid) => {
+        if (uid === currentProfile.uid) return;
+        const name = (usersCache.get(uid)?.displayName || "Member").split(" ")[0];
+        const chip = document.createElement("button"); chip.type = "button"; chip.className = "pin-btn"; chip.textContent = `@${name}`;
+        chip.addEventListener("click", () => { $("messageInput").value = ($("messageInput").value + ` @${name}`).trimStart() + " "; $("messageInput").focus(); });
+        tagBar.appendChild(chip);
+      });
+      showThreadShell();
+      await updateDoc(doc(db, "communities", group.id), { [`unreadBy.${currentProfile.uid}`]: 0 }).catch(() => {});
+      subscribeMeta(doc(db, "communities", group.id), true);
+      subscribeMessages(collection(db, "communities", group.id, "messages"), group.id, true);
+    }
+
+    function showThreadShell() {
+      selectedMsgId = null; $("topbar").classList.add("hidden"); $("appView").classList.add("in-thread");
+      $("inboxWrap").classList.add("hidden"); $("callsPanel").classList.add("hidden"); $("echoesPanel").classList.add("hidden"); $("placeholderPanel").classList.add("hidden");
       $("threadWrap").classList.remove("hidden"); $("dock").classList.add("hidden");
+    }
 
-      await upsertThread(currentProfile.uid, activePeer.uid, { peerName: activePeer.displayName, peerTalkId: activePeer.talkId, unread: 0 });
-      const room = roomIdFor(currentProfile.uid, activePeer.uid);
-      if (unsubscribeChatMeta) unsubscribeChatMeta();
-      unsubscribeChatMeta = onSnapshot(doc(db, "chats", room), (snap) => {
-        const sec = Number(snap.data()?.disappearSec ?? getAppSettings().defaultDisappearSec ?? 0);
-        chatSettingsMap.set(room, sec); $("chatDisappearSelect").value = String(sec);
+    function subscribeMeta(ref, isGroup) {
+      if (unsubChatMeta) unsubChatMeta();
+      unsubChatMeta = onSnapshot(ref, (snap) => {
+        const d = snap.data() || {};
+        if (!isGroup) {
+          const sec = Number(d.disappearSec ?? getAppSettings().defaultDisappearSec ?? 0);
+          chatSettingsMap.set(ref.id, sec); $("chatDisappearSelect").value = String(sec);
+        }
+        const typing = d.typing || {};
+        const names = Object.entries(typing).filter(([uid, v]) => uid !== currentProfile.uid && v).map(([uid]) => usersCache.get(uid)?.displayName || activeThread?.name || "Someone");
+        $("typingIndicator").textContent = names.length ? `${names.join(", ")} is typing...` : "";
       });
+    }
 
-      if (unsubscribeMessages) unsubscribeMessages();
-      unsubscribeMessages = onSnapshot(query(collection(db, "chats", room, "messages"), orderBy("createdAt", "asc")), (msgSnap) => {
+    function subscribeMessages(colRef, roomOrGroupId, isGroup) {
+      if (unsubMsgs) unsubMsgs();
+      unsubMsgs = onSnapshot(query(colRef, orderBy("createdAt", "asc")), (msgSnap) => {
         $("messagesList").innerHTML = "";
         const nowMs = Date.now();
+        const gMeta = isGroup ? (groupsMap.get(roomOrGroupId) || activeThread) : null;
+        const isAdmin = isGroup && (gMeta?.admins || []).includes(currentProfile.uid);
+
         msgSnap.forEach((docSnap) => {
           const d = docSnap.data(), msgId = docSnap.id;
           const expMs = d.expiresAt?.toMillis ? d.expiresAt.toMillis() : 0;
-          if (expMs && expMs <= nowMs) { deleteDoc(doc(db, "chats", room, "messages", msgId)).catch(() => {}); return; }
+          if (expMs && expMs <= nowMs) { deleteDoc(doc(colRef, msgId)).catch(() => {}); return; }
           const isMine = d.senderId === currentProfile.uid;
-          if (!isMine && !d.seen) updateDoc(doc(db, "chats", room, "messages", msgId), { seen: true, seenAt: serverTimestamp() }).catch(() => {});
+          if (!isGroup && !isMine && !d.seen) updateDoc(doc(colRef, msgId), { seen: true }).catch(() => {});
           const openedByMe = Array.isArray(d.openedBy) && d.openedBy.includes(currentProfile.uid);
+
           const group = document.createElement("div"); group.className = "msg-group " + (isMine ? "mine" : "theirs");
           const bubble = document.createElement("div"); bubble.className = "bubble " + (isMine ? "mine" : "theirs");
           const timeStr = d.createdAt?.toMillis ? new Date(d.createdAt.toMillis()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+
           let mediaHtml = "";
           if (d.viewOnce && !isMine && openedByMe) mediaHtml = `<div class="file-chip">🔒 View-once opened</div>`;
           else if (d.mediaUrl) {
@@ -931,11 +775,14 @@
             else if (d.mediaType === "audio" || (d.fileName || "").endsWith(".webm")) mediaHtml = `<audio class="media-audio" src="${escapeHtml(d.mediaUrl)}" controls></audio>`;
             else mediaHtml = `<a class="file-chip" href="${escapeHtml(d.mediaUrl)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.fileName || "File")}</a>`;
           }
+
           const rx = d.reactions || {};
           const rxChips = Object.entries(rx).filter(([, u]) => Array.isArray(u) && u.length).map(([e, u]) => `<span class="msg-react-chip">${e} ${u.length}</span>`).join("");
-          bubble.innerHTML = `${d.forwarded ? `<div class="fwd-tag">↪ Forwarded</div>` : ""}${mediaHtml}${d.text ? `<div>${escapeHtml(d.text)}</div>` : ""}${rxChips ? `<div class="msg-reactions">${rxChips}</div>` : ""}<div class="bubble-meta">${d.edited ? `<span class="edited-tag">edited</span>` : ""}<span>${timeStr}</span>${isMine ? `<span class="ticks ${d.seen ? "seen" : ""}">${d.seen ? "✓✓" : "✓"}</span>` : ""}</div>`;
+          bubble.innerHTML = `${isGroup && !isMine ? `<div class="tiny">${escapeHtml(d.senderName || "Member")}</div>` : ""}${d.forwarded ? `<div class="tiny">↪ Forwarded</div>` : ""}${mediaHtml}${d.text ? `<div>${highlightTags(d.text)}</div>` : ""}${rxChips ? `<div class="msg-reactions">${rxChips}</div>` : ""}<div class="bubble-meta">${d.edited ? `<span>edited</span>` : ""}<span>${timeStr}</span>${!isGroup && isMine ? `<span class="ticks ${d.seen ? "seen" : ""}">${d.seen ? "✓✓" : "✓"}</span>` : ""}</div>`;
+
           const voBtn = bubble.querySelector(".open-vo");
-          if (voBtn) voBtn.addEventListener("click", async (e) => { e.stopPropagation(); await updateDoc(doc(db, "chats", room, "messages", msgId), { openedBy: arrayUnion(currentProfile.uid) }); window.open(d.mediaUrl, "_blank", "noopener"); });
+          if (voBtn) voBtn.addEventListener("click", async (e) => { e.stopPropagation(); await updateDoc(doc(colRef, msgId), { openedBy: arrayUnion(currentProfile.uid) }); window.open(d.mediaUrl, "_blank", "noopener"); });
+
           bubble.addEventListener("click", () => {
             selectedMsgId = selectedMsgId === msgId ? null : msgId;
             document.querySelectorAll(".msg-actions").forEach((el) => el.remove());
@@ -945,15 +792,19 @@
               const b = document.createElement("button"); b.type = "button"; b.textContent = emoji;
               b.addEventListener("click", async () => {
                 const cur = Array.isArray(rx[emoji]) ? rx[emoji] : [];
-                await updateDoc(doc(db, "chats", room, "messages", msgId), { [`reactions.${emoji}`]: cur.includes(currentProfile.uid) ? cur.filter((u) => u !== currentProfile.uid) : [...cur, currentProfile.uid] });
+                await updateDoc(doc(colRef, msgId), { [`reactions.${emoji}`]: cur.includes(currentProfile.uid) ? cur.filter((u) => u !== currentProfile.uid) : [...cur, currentProfile.uid] });
               });
               actions.appendChild(b);
             });
             const fwd = document.createElement("button"); fwd.type = "button"; fwd.textContent = "Forward"; fwd.addEventListener("click", () => openForwardModal(d)); actions.appendChild(fwd);
-            if (isMine) {
-              const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit"; ed.addEventListener("click", async () => { const u = prompt("Edit:", d.text || ""); if (u?.trim()) await updateDoc(doc(db, "chats", room, "messages", msgId), { text: u.trim(), edited: true }); });
-              const dl = document.createElement("button"); dl.type = "button"; dl.className = "del"; dl.textContent = "Delete"; dl.addEventListener("click", async () => { if (confirm("Delete message?")) await deleteDoc(doc(db, "chats", room, "messages", msgId)); });
-              actions.appendChild(ed); actions.appendChild(dl);
+            if (isMine || isAdmin) {
+              if (isMine) {
+                const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit"; ed.addEventListener("click", async () => { const u = prompt("Edit:", d.text || ""); if (u?.trim()) await updateDoc(doc(colRef, msgId), { text: u.trim(), edited: true }); });
+                actions.appendChild(ed);
+              }
+              const dl = document.createElement("button"); dl.type = "button"; dl.className = "del"; dl.textContent = isGroup ? "Delete for everyone" : "Delete";
+              dl.addEventListener("click", async () => { if (confirm("Delete message?")) await deleteDoc(doc(colRef, msgId)); });
+              actions.appendChild(dl);
             }
             group.appendChild(actions);
           });
@@ -963,100 +814,148 @@
       });
     }
 
+    $("messageInput").addEventListener("input", async () => {
+      if (!currentProfile || !activeThread) return;
+      const ref = activeThread.kind === "group" ? doc(db, "communities", activeThread.id) : doc(db, "chats", roomIdFor(currentProfile.uid, activeThread.peerUid));
+      await setDoc(ref, { typing: { [currentProfile.uid]: true } }, { merge: true }).catch(() => {});
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setDoc(ref, { typing: { [currentProfile.uid]: false } }, { merge: true }).catch(() => {}), 1800);
+    });
+
+    $("openThreadSettingsBtn").addEventListener("click", () => {
+      if (activeThread?.kind === "group") openGroupSettingsModal();
+      else $("chatSettingsModal").classList.remove("hidden");
+    });
+    $("closeChatSettingsBtn").addEventListener("click", () => $("chatSettingsModal").classList.add("hidden"));
+    $("chatDisappearSelect").addEventListener("change", async () => { if (currentProfile && activeThread?.kind === "dm") await setDoc(doc(db, "chats", roomIdFor(currentProfile.uid, activeThread.peerUid)), { disappearSec: Number($("chatDisappearSelect").value || 0) }, { merge: true }); });
+    $("deleteChatBtn").addEventListener("click", async () => {
+      if (!currentProfile || activeThread?.kind !== "dm" || !confirm(`Delete chat with ${activeThread.name}?`)) return;
+      const peerUid = activeThread.peerUid; $("chatSettingsModal").classList.add("hidden"); $("backToInboxBtn").click();
+      await deleteDoc(doc(db, "users", currentProfile.uid, "threads", peerUid)).catch(() => {});
+    });
+    $("backToInboxBtn").addEventListener("click", () => {
+      [unsubMsgs, unsubChatMeta].forEach((u) => u && u()); activeThread = null;
+      $("threadWrap").classList.add("hidden"); $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("inboxWrap").classList.remove("hidden"); $("dock").classList.remove("hidden");
+    });
+
+    /* Composer (DM + Group) */
+    function updateChatAttachPill() { $("chatAttachPill").classList.toggle("hidden", !pendingChatFile); $("chatAttachLabel").textContent = pendingChatFile ? `Attached: ${pendingChatFile.name}` : ""; $("toggleViewOnceBtn").textContent = `View Once: ${viewOnceEnabled ? "ON" : "OFF"}`; }
+    $("toggleViewOnceBtn").addEventListener("click", () => { viewOnceEnabled = !viewOnceEnabled; updateChatAttachPill(); });
+    $("chatAttachBtn").addEventListener("click", () => $("chatFileInput").click());
+    $("chatFileInput").addEventListener("change", () => { pendingChatFile = $("chatFileInput").files?.[0] || null; updateChatAttachPill(); });
+    $("clearChatAttachBtn").addEventListener("click", () => { pendingChatFile = null; viewOnceEnabled = false; $("chatFileInput").value = ""; updateChatAttachPill(); });
+    $("cameraBtn").addEventListener("click", async () => { try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); $("cameraPreview").srcObject = cameraStream; $("cameraModal").classList.remove("hidden"); } catch (e) { alert(e?.message || "Camera unavailable."); } });
+    $("closeCameraBtn").addEventListener("click", () => { if (cameraStream) { cameraStream.getTracks().forEach((t) => t.stop()); cameraStream = null; } $("cameraModal").classList.add("hidden"); });
+    $("capturePhotoBtn").addEventListener("click", () => { const v = $("cameraPreview"), c = document.createElement("canvas"); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); c.toBlob((b) => { if (b) { pendingChatFile = new File([b], `photo_${Date.now()}.jpg`, { type: "image/jpeg" }); updateChatAttachPill(); } $("closeCameraBtn").click(); }, "image/jpeg", 0.88); });
+    $("voiceBtn").addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); $("voiceBtn").textContent = "Mic"; return; }
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; mediaRecorder = new MediaRecorder(s); mediaRecorder.ondataavailable = (e) => e.data.size && audioChunks.push(e.data); mediaRecorder.onstop = () => { s.getTracks().forEach((t) => t.stop()); pendingChatFile = new File([new Blob(audioChunks, { type: "audio/webm" })], `voice_${Date.now()}.webm`, { type: "audio/webm" }); updateChatAttachPill(); }; mediaRecorder.start(); $("voiceBtn").textContent = "Stop"; } catch (e) { alert(e?.message || "Mic unavailable."); }
+    });
+
+    $("composerForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!currentProfile || !activeThread) return;
+      const text = $("messageInput").value.trim(); if (!text && !pendingChatFile) return;
+      $("messageInput").value = "";
+      let mediaUrl = "", mediaType = "", fileName = "";
+      const isVO = viewOnceEnabled && Boolean(pendingChatFile);
+      if (activeThread.kind === "group") {
+        if (pendingChatFile) { const up = await uploadToCloudinary(pendingChatFile, `groups/${activeThread.id}`); mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName; pendingChatFile = null; viewOnceEnabled = false; updateChatAttachPill(); }
+        const preview = `${currentProfile.displayName}: ${text || `📎 ${fileName || mediaType}`}`;
+        await addDoc(collection(db, "communities", activeThread.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text, mediaUrl, mediaType, fileName, reactions: {}, createdAt: serverTimestamp() });
+        const unreadPatch = {};
+        (activeThread.members || []).forEach((uid) => { if (uid !== currentProfile.uid) unreadPatch[`unreadBy.${uid}`] = increment(1); });
+        await updateDoc(doc(db, "communities", activeThread.id), { lastMessage: preview, updatedAt: serverTimestamp(), typing: { [currentProfile.uid]: false }, ...unreadPatch });
+      } else {
+        const room = roomIdFor(currentProfile.uid, activeThread.peerUid);
+        if (pendingChatFile) { const up = await uploadToCloudinary(pendingChatFile, `chats/${room}`); mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName; pendingChatFile = null; viewOnceEnabled = false; updateChatAttachPill(); }
+        const sec = Number(chatSettingsMap.get(room) ?? getAppSettings().defaultDisappearSec ?? 0);
+        const preview = isVO ? "👁 View Once" : (text || `📎 ${fileName || mediaType}`);
+        await addDoc(collection(db, "chats", room, "messages"), { senderId: currentProfile.uid, receiverId: activeThread.peerUid, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], reactions: {}, seen: false, edited: false, expiresAt: sec > 0 ? Timestamp.fromMillis(Date.now() + sec * 1000) : null, createdAt: serverTimestamp() });
+        await setDoc(doc(db, "users", currentProfile.uid, "threads", activeThread.peerUid), { peerName: activeThread.name, peerTalkId: activeThread.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: 0, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, "users", activeThread.peerUid, "threads", currentProfile.uid), { peerName: currentProfile.displayName, peerTalkId: currentProfile.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, "chats", room), { typing: { [currentProfile.uid]: false } }, { merge: true }).catch(() => {});
+      }
+    });
+
+    /* Forward */
     function openForwardModal(msgData) {
       messageToForward = msgData; $("forwardTargetsList").innerHTML = "";
-      [...threadsMap.values()].forEach((t) => {
-        const row = document.createElement("div"); row.className = "chat-row";
-        row.innerHTML = `<div class="avatar">${initials(t.peerName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(t.peerName)}</div></div>`;
-        row.addEventListener("click", async () => {
-          const room = roomIdFor(currentProfile.uid, t.peerUid);
-          await addDoc(collection(db, "chats", room, "messages"), { senderId: currentProfile.uid, receiverId: t.peerUid, text: msgData.text || "", mediaUrl: msgData.mediaUrl || "", mediaType: msgData.mediaType || "", fileName: msgData.fileName || "", forwarded: true, viewOnce: false, reactions: {}, seen: false, edited: false, createdAt: serverTimestamp() });
-          $("forwardModal").classList.add("hidden");
-        });
+      threadsMap.forEach((t) => {
+        const row = document.createElement("div"); row.className = "chat-row"; row.innerHTML = `<div class="avatar">${initials(t.peerName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(t.peerName)}</div></div>`;
+        row.addEventListener("click", async () => { await addDoc(collection(db, "chats", roomIdFor(currentProfile.uid, t.peerUid), "messages"), { senderId: currentProfile.uid, receiverId: t.peerUid, text: msgData.text || "", mediaUrl: msgData.mediaUrl || "", mediaType: msgData.mediaType || "", fileName: msgData.fileName || "", forwarded: true, reactions: {}, seen: false, createdAt: serverTimestamp() }); $("forwardModal").classList.add("hidden"); });
+        $("forwardTargetsList").appendChild(row);
+      });
+      groupsMap.forEach((g) => {
+        const row = document.createElement("div"); row.className = "chat-row"; row.innerHTML = `<div class="avatar">👥</div><div class="row-meta"><div class="row-title">${escapeHtml(g.name)}</div></div>`;
+        row.addEventListener("click", async () => { await addDoc(collection(db, "communities", g.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text: msgData.text || "", mediaUrl: msgData.mediaUrl || "", mediaType: msgData.mediaType || "", fileName: msgData.fileName || "", forwarded: true, reactions: {}, createdAt: serverTimestamp() }); $("forwardModal").classList.add("hidden"); });
         $("forwardTargetsList").appendChild(row);
       });
       $("forwardModal").classList.remove("hidden");
     }
     $("closeForwardBtn").addEventListener("click", () => $("forwardModal").classList.add("hidden"));
-    $("openChatSettingsBtn").addEventListener("click", () => $("chatSettingsModal").classList.remove("hidden"));
-    $("closeChatSettingsBtn").addEventListener("click", () => $("chatSettingsModal").classList.add("hidden"));
-    $("chatDisappearSelect").addEventListener("change", async () => { if (currentProfile && activePeer) await setDoc(doc(db, "chats", roomIdFor(currentProfile.uid, activePeer.uid)), { disappearSec: Number($("chatDisappearSelect").value || 0) }, { merge: true }); });
-    $("deleteChatBtn").addEventListener("click", async () => {
-      if (!currentProfile || !activePeer || !confirm(`Delete chat with ${activePeer.displayName}?`)) return;
-      const peerUid = activePeer.uid; $("chatSettingsModal").classList.add("hidden"); $("backToInboxBtn").click();
-      await deleteDoc(doc(db, "users", currentProfile.uid, "threads", peerUid)).catch(() => {});
-    });
-    $("backToInboxBtn").addEventListener("click", () => {
-      [unsubscribeMessages, unsubscribeChatMeta].forEach((u) => u && u());
-      activePeer = null; $("threadWrap").classList.add("hidden"); $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("inboxWrap").classList.remove("hidden"); $("dock").classList.remove("hidden");
+
+    /* Echoes (2-view limit + swipe viewer) */
+    function getLocalEchoViews(uid) { try { return JSON.parse(localStorage.getItem(`${ECHO_VIEWS_KEY}_${uid}`) || "{}"); } catch { return {}; } }
+    function setLocalEchoViews(uid, id, n) { const m = getLocalEchoViews(uid); m[id] = n; localStorage.setItem(`${ECHO_VIEWS_KEY}_${uid}`, JSON.stringify(m)); }
+    function echoViewsForUser(d, uid) { return Math.max(Number(d.viewCounts?.[uid] || 0), Number(getLocalEchoViews(uid)[d.id] || 0)); }
+    function canViewEcho(d) {
+      if (!currentProfile || !d) return false; if (d.uid === currentProfile.uid) return true;
+      if (echoViewsForUser(d, currentProfile.uid) >= 2) return false;
+      const aud = d.audience || "everyone";
+      return aud === "everyone" || (aud === "chats" && Array.isArray(d.allowedUids) && d.allowedUids.includes(currentProfile.uid));
+    }
+    function renderEchoesUI() {
+      const visible = allEchoes.filter(canViewEcho), byOwner = new Map();
+      visible.forEach((d) => { if (!byOwner.has(d.uid)) byOwner.set(d.uid, { uid: d.uid, displayName: d.displayName || "Talker", items: [] }); byOwner.get(d.uid).items.push(d); });
+      $("echoStrip").innerHTML = "";
+      const mine = allEchoes.filter((d) => d.uid === currentProfile?.uid);
+      const myTile = document.createElement("div"); myTile.className = "echo-tile ring-active"; myTile.innerHTML = `<div class="echo-ring">+</div><div><div class="row-title">My Echoes</div><div class="tiny">${mine.length} active</div></div>`;
+      myTile.addEventListener("click", () => { if (mine.length) openEchoSlideViewer(mine, 0); }); $("echoStrip").appendChild(myTile);
+      byOwner.forEach((g) => { if (g.uid === currentProfile?.uid) return; const t = document.createElement("div"); t.className = "echo-tile ring-active"; t.innerHTML = `<div class="echo-ring">${initials(g.displayName)}</div><div><div class="row-title">${escapeHtml(g.displayName)}</div><div class="tiny">${g.items.length} echo</div></div>`; t.addEventListener("click", () => openEchoSlideViewer(g.items, 0)); $("echoStrip").appendChild(t); });
+      $("myEchoesList").innerHTML = "";
+      mine.forEach((d) => {
+        const row = document.createElement("div"); row.className = "chat-row";
+        row.innerHTML = `<div class="avatar">${initials(d.displayName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(d.text || d.mediaType || "Echo")}</div><div class="row-sub">${(d.viewedBy || []).length} viewer(s)</div></div>`;
+        const del = document.createElement("button"); del.type = "button"; del.className = "pin-btn"; del.textContent = "Delete"; del.addEventListener("click", async (e) => { e.stopPropagation(); await deleteDoc(doc(db, "echoes", d.id)); });
+        row.appendChild(del); row.addEventListener("click", () => openEchoSlideViewer(mine, mine.indexOf(d))); $("myEchoesList").appendChild(row);
+      });
+    }
+    async function openEchoSlideViewer(items, idx) { viewerQueue = items.filter(canViewEcho); if (!viewerQueue.length) return; viewerIndex = Math.max(0, Math.min(idx, viewerQueue.length - 1)); $("echoViewer").classList.remove("hidden"); await renderCurrentEchoSlide(); }
+    async function renderCurrentEchoSlide() {
+      const d = viewerQueue[viewerIndex]; if (!d || !currentProfile) return; const isMine = d.uid === currentProfile.uid;
+      if (!isMine) { const next = echoViewsForUser(d, currentProfile.uid) + 1; setLocalEchoViews(currentProfile.uid, d.id, next); await updateDoc(doc(db, "echoes", d.id), { [`viewCounts.${currentProfile.uid}`]: increment(1), viewedBy: arrayUnion(currentProfile.uid) }).catch(() => {}); d.viewCounts = { ...(d.viewCounts || {}), [currentProfile.uid]: next }; }
+      $("echoStoryBars").innerHTML = viewerQueue.map((_, i) => `<div class="story-bar ${i <= viewerIndex ? "done" : ""}"></div>`).join("");
+      $("echoViewerAuthor").textContent = `${d.displayName || "Talker"} (${viewerIndex + 1}/${viewerQueue.length})`;
+      $("echoViewerBody").innerHTML = `${d.mediaUrl ? (d.mediaType === "video" ? `<video class="media-vid" src="${escapeHtml(d.mediaUrl)}" controls playsinline autoplay></video>` : `<img class="media-img" src="${escapeHtml(d.mediaUrl)}" alt="Echo" />`) : ""}<div style="font-size:16px;">${escapeHtml(d.text || "")}</div>`;
+      const bar = $("echoViewerReactions"); bar.innerHTML = "";
+      REACTION_EMOJIS.forEach((emoji) => { const voters = Array.isArray(d.reactions?.[emoji]) ? d.reactions[emoji] : []; const active = voters.includes(currentProfile.uid); const b = document.createElement("button"); b.type = "button"; b.className = "react-btn" + (active ? " active" : ""); b.textContent = `${emoji} ${voters.length || ""}`.trim(); b.addEventListener("click", async () => { const next = active ? voters.filter((u) => u !== currentProfile.uid) : [...voters, currentProfile.uid]; await updateDoc(doc(db, "echoes", d.id), { [`reactions.${emoji}`]: next }); d.reactions = { ...(d.reactions || {}), [emoji]: next }; renderCurrentEchoSlide(); }); bar.appendChild(b); });
+      $("echoViewerStats").textContent = isMine ? `Owner: ${(d.viewedBy || []).length} viewer(s)` : `Views left: ${Math.max(0, 2 - echoViewsForUser(d, currentProfile.uid))}`;
+    }
+    let echoTouchX = 0;
+    $("echoViewer").addEventListener("touchstart", (e) => { echoTouchX = e.changedTouches[0].clientX; }, { passive: true });
+    $("echoViewer").addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - echoTouchX; if (dx < -45 && viewerIndex < viewerQueue.length - 1) { viewerIndex++; renderCurrentEchoSlide(); } if (dx > 45 && viewerIndex > 0) { viewerIndex--; renderCurrentEchoSlide(); } });
+    $("prevEchoBtn").addEventListener("click", () => { if (viewerIndex > 0) { viewerIndex--; renderCurrentEchoSlide(); } });
+    $("nextEchoBtn").addEventListener("click", () => { if (viewerIndex < viewerQueue.length - 1) { viewerIndex++; renderCurrentEchoSlide(); } else $("closeEchoViewerBtn").click(); });
+    $("closeEchoViewerBtn").addEventListener("click", () => { $("echoViewer").classList.add("hidden"); renderEchoesUI(); });
+    $("echoMediaBtn").addEventListener("click", () => $("echoMediaInput").click());
+    $("echoMediaInput").addEventListener("change", () => { pendingEchoFile = $("echoMediaInput").files?.[0] || null; $("echoAttachPill").classList.toggle("hidden", !pendingEchoFile); $("echoAttachLabel").textContent = pendingEchoFile ? pendingEchoFile.name : ""; });
+    $("clearEchoAttachBtn").addEventListener("click", () => { pendingEchoFile = null; $("echoMediaInput").value = ""; $("echoAttachPill").classList.add("hidden"); });
+    $("echoForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const text = $("echoInput").value.trim(); if (!text && !pendingEchoFile) return;
+      let mediaUrl = "", mediaType = ""; if (pendingEchoFile) { const up = await uploadToCloudinary(pendingEchoFile, "echoes"); mediaUrl = up.url; mediaType = up.resourceType; }
+      const aud = $("echoAudience").value;
+      await addDoc(collection(db, "echoes"), { uid: currentProfile.uid, displayName: currentProfile.displayName, talkId: currentProfile.talkId, text, mediaUrl, mediaType, audience: aud, allowedUids: aud === "chats" ? [...threadsMap.keys()] : [], reactions: {}, viewedBy: [], viewCounts: {}, createdAt: serverTimestamp() });
+      $("echoInput").value = ""; pendingEchoFile = null; $("echoAttachPill").classList.add("hidden");
     });
 
-    /* Auth */
-    $("authToggleBtn").addEventListener("click", () => { isSignUp = !isSignUp; $("nameInput").classList.toggle("hidden", !isSignUp); $("authSubmitBtn").textContent = isSignUp ? "Sign Up" : "Sign In"; });
-    $("authSubmitBtn").addEventListener("click", async () => {
-      const email = $("emailInput").value.trim(), password = $("passwordInput").value, displayName = $("nameInput").value.trim() || "Talker";
-      if (!email || password.length < 6) return showStatus($("authStatus"), "Enter valid email & 6+ char password.");
-      $("authSubmitBtn").disabled = true;
-      try {
-        let talkId = "";
-        if (isSignUp) { const cred = await createUserWithEmailAndPassword(auth, email, password); talkId = makeTalkId(); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, email: email.toLowerCase(), displayName, talkId, createdAt: serverTimestamp() }); await sendEmailVerification(cred.user); }
-        else { await signInWithEmailAndPassword(auth, email, password); }
-        rememberAccount(email, password, displayName, talkId);
-      } catch (err) { showStatus($("authStatus"), err?.message || "Auth failed."); }
-      finally { $("authSubmitBtn").disabled = false; }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      renderSavedAccounts();
-      if (!user) {
-        [unsubscribeMessages, unsubscribeThreads, unsubscribeEchoes, unsubscribeIncoming, unsubscribeChatMeta, unsubscribeGroups, unsubGroupMsgs].forEach((u) => u && u());
-        endCall(false); stopRingtone(); currentProfile = null;
-        $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("settingsScreen").classList.add("hidden"); $("dock").classList.add("hidden");
-        return;
-      }
-      const ref = doc(db, "users", user.uid), snap = await getDoc(ref);
-      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, email: user.email || "", displayName: "Talker", talkId: makeTalkId() };
-      if (!snap.exists()) await setDoc(ref, { ...currentProfile, createdAt: serverTimestamp() });
-      $("userNameLabel").textContent = currentProfile.displayName; $("myTalkId").textContent = currentProfile.talkId;
-      $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden");
-      subscribeInbox(user.uid); subscribeEchoes(); subscribeIncomingCalls(user.uid); subscribeGroups();
-    });
-
-    $("copyIdBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(currentProfile.talkId); $("copyIdBtn").textContent = "Copied!"; setTimeout(() => ($("copyIdBtn").textContent = "Copy"), 1500); } catch {} });
-    $("openChatBtn").addEventListener("click", async () => {
-      const cleanId = $("lookupInput").value.trim().toUpperCase();
-      if (!cleanId || cleanId === currentProfile.talkId) return;
-      const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", cleanId)));
-      if (snap.empty) return showStatus($("chatStatus"), "No user found.");
-      $("lookupInput").value = ""; await openThread(snap.docs[0].data());
-    });
-
-    $("composerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentProfile || !activePeer) return;
-      const text = $("messageInput").value.trim();
-      if (!text && !pendingChatFile) return;
-      $("messageInput").value = "";
-      const room = roomIdFor(currentProfile.uid, activePeer.uid);
-      let mediaUrl = "", mediaType = "", fileName = "";
-      const isVO = viewOnceEnabled && Boolean(pendingChatFile);
-      if (pendingChatFile) {
-        const up = await uploadToCloudinary(pendingChatFile, `chats/${room}`);
-        mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName;
-        pendingChatFile = null; viewOnceEnabled = false; $("chatFileInput").value = ""; updateChatAttachPill();
-      }
-      const sec = Number(chatSettingsMap.get(room) ?? getAppSettings().defaultDisappearSec ?? 0);
-      const preview = isVO ? "👁 View Once" : (text || `📎 ${fileName || mediaType}`);
-      await addDoc(collection(db, "chats", room, "messages"), { senderId: currentProfile.uid, receiverId: activePeer.uid, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], forwarded: false, reactions: {}, seen: false, edited: false, expiresAt: sec > 0 ? Timestamp.fromMillis(Date.now() + sec * 1000) : null, createdAt: serverTimestamp() });
-      await upsertThread(currentProfile.uid, activePeer.uid, { peerName: activePeer.displayName, peerTalkId: activePeer.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: 0 });
-      await upsertThread(activePeer.uid, currentProfile.uid, { peerName: currentProfile.displayName, peerTalkId: currentProfile.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: (threadsMap.get(activePeer.uid)?.unread || 0) + 1 });
-    });
-
-    /* WebRTC */
-    async function flushPendingIce() { while (pc && remoteDescriptionReady && pendingIceCandidates.length) { try { await pc.addIceCandidate(new RTCIceCandidate(pendingIceCandidates.shift())); } catch {} } }
+    /* Calls & Auth & Dock */
+    function renderCallsList() {
+      $("callsList").innerHTML = "";
+      threadsMap.forEach((p) => { const row = document.createElement("div"); row.className = "chat-row"; row.innerHTML = `<div class="avatar">${initials(p.peerName)}</div><div class="row-meta"><div class="row-title">${escapeHtml(p.peerName)}</div></div><div class="row-actions"><button type="button" class="pin-btn v">Voice</button><button type="button" class="pin-btn vi">Video</button></div>`; row.querySelector(".v").addEventListener("click", () => startCall(p, false)); row.querySelector(".vi").addEventListener("click", () => startCall(p, true)); $("callsList").appendChild(row); });
+    }
+    async function flushIce() { while (pc && remoteReady && pendingIce.length) { try { await pc.addIceCandidate(new RTCIceCandidate(pendingIce.shift())); } catch {} } }
     async function setupMedia(isVideo) {
-      pendingIceCandidates = []; remoteDescriptionReady = false;
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+      pendingIce = []; remoteReady = false; localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
       $("localVideo").srcObject = localStream; $("localVideo").classList.toggle("hidden", !isVideo); $("toggleCamBtn").classList.toggle("hidden", !isVideo);
       pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
       const rs = new MediaStream(); $("remoteVideo").srcObject = rs;
@@ -1065,65 +964,82 @@
     async function startCall(peer, isVideo) {
       $("callPeerTitle").textContent = peer.peerName; $("callStatusLabel").textContent = "CALLING..."; $("callOverlay").classList.remove("hidden");
       try {
-        await setupMedia(isVideo);
-        const callRef = doc(collection(db, "calls")); activeCallId = callRef.id;
+        await setupMedia(isVideo); const callRef = doc(collection(db, "calls")); activeCallId = callRef.id;
         pc.onicecandidate = (e) => e.candidate && addDoc(collection(callRef, "offerCandidates"), e.candidate.toJSON());
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-        await setDoc(callRef, { callerId: currentProfile.uid, callerName: currentProfile.displayName, calleeId: peer.peerUid, calleeName: peer.peerName, isVideo, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
-        unsubscribeCallDoc = onSnapshot(callRef, async (s) => {
-          const d = s.data(); if (!d) return endCall(false);
-          if (pc && !pc.currentRemoteDescription && d.answer) { await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); remoteDescriptionReady = true; await flushPendingIce(); $("callStatusLabel").textContent = "CONNECTED"; }
-          if (d.status === "ended" || d.status === "declined") endCall(false);
-        });
-        unsubscribeCandidates = onSnapshot(collection(callRef, "answerCandidates"), (s) => s.docChanges().forEach((c) => { if (c.type !== "added") return; const cand = c.doc.data(); if (!pc || !remoteDescriptionReady) pendingIceCandidates.push(cand); else pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {}); }));
-      } catch (err) { alert(err?.message || "Call error."); endCall(false); }
+        await setDoc(callRef, { callerId: currentProfile.uid, callerName: currentProfile.displayName, calleeId: peer.peerUid, isVideo, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
+        unsubCallDoc = onSnapshot(callRef, async (s) => { const d = s.data(); if (!d) return endCall(false); if (pc && !pc.currentRemoteDescription && d.answer) { await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); remoteReady = true; await flushIce(); $("callStatusLabel").textContent = "CONNECTED"; } if (d.status === "ended" || d.status === "declined") endCall(false); });
+        unsubCands = onSnapshot(collection(callRef, "answerCandidates"), (s) => s.docChanges().forEach((c) => { if (c.type !== "added") return; const cand = c.doc.data(); if (!pc || !remoteReady) pendingIce.push(cand); else pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {}); }));
+      } catch (e) { alert(e?.message || "Call failed."); endCall(false); }
     }
     function subscribeIncomingCalls(uid) {
-      if (unsubscribeIncoming) unsubscribeIncoming();
-      unsubscribeIncoming = onSnapshot(query(collection(db, "calls"), where("calleeId", "==", uid), where("status", "==", "ringing")), (s) => {
+      if (unsubIncoming) unsubIncoming();
+      unsubIncoming = onSnapshot(query(collection(db, "calls"), where("calleeId", "==", uid), where("status", "==", "ringing")), (s) => {
         if (s.empty) { incomingCallDoc = null; $("incomingCallModal").classList.add("hidden"); stopRingtone(); return; }
-        incomingCallDoc = s.docs[0]; $("incomingCallerName").textContent = `${incomingCallDoc.data().callerName || "Someone"}`; $("incomingCallModal").classList.remove("hidden"); playRingtone();
+        incomingCallDoc = s.docs[0]; $("incomingCallerName").textContent = incomingCallDoc.data().callerName || "Someone"; $("incomingCallModal").classList.remove("hidden"); playRingtone();
       });
     }
     $("acceptCallBtn").addEventListener("click", async () => {
-      if (!incomingCallDoc) return; stopRingtone();
-      const callRef = doc(db, "calls", incomingCallDoc.id), d = incomingCallDoc.data(); activeCallId = incomingCallDoc.id;
+      if (!incomingCallDoc) return; stopRingtone(); const callRef = doc(db, "calls", incomingCallDoc.id), d = incomingCallDoc.data(); activeCallId = incomingCallDoc.id;
       $("incomingCallModal").classList.add("hidden"); $("callPeerTitle").textContent = d.callerName || "Caller"; $("callOverlay").classList.remove("hidden");
       try {
-        await setupMedia(Boolean(d.isVideo));
-        pc.onicecandidate = (e) => e.candidate && addDoc(collection(callRef, "answerCandidates"), e.candidate.toJSON());
-        await pc.setRemoteDescription(new RTCSessionDescription(d.offer)); remoteDescriptionReady = true; await flushPendingIce();
-        const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-        await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: "connected" }); $("callStatusLabel").textContent = "CONNECTED";
-        unsubscribeCallDoc = onSnapshot(callRef, (s) => { if (!s.exists() || s.data()?.status === "ended") endCall(false); });
-        unsubscribeCandidates = onSnapshot(collection(callRef, "offerCandidates"), (s) => s.docChanges().forEach((c) => { if (c.type !== "added") return; const cand = c.doc.data(); if (!pc || !remoteDescriptionReady) pendingIceCandidates.push(cand); else pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {}); }));
-      } catch (err) { alert(err?.message || "Answer failed."); endCall(true); }
+        await setupMedia(Boolean(d.isVideo)); pc.onicecandidate = (e) => e.candidate && addDoc(collection(callRef, "answerCandidates"), e.candidate.toJSON());
+        await pc.setRemoteDescription(new RTCSessionDescription(d.offer)); remoteReady = true; await flushIce();
+        const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: "connected" });
+        unsubCallDoc = onSnapshot(callRef, (s) => { if (!s.exists() || s.data()?.status === "ended") endCall(false); });
+        unsubCands = onSnapshot(collection(callRef, "offerCandidates"), (s) => s.docChanges().forEach((c) => { if (c.type !== "added") return; const cand = c.doc.data(); if (!pc || !remoteReady) pendingIce.push(cand); else pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {}); }));
+      } catch (e) { alert(e?.message || "Answer failed."); endCall(true); }
     });
     $("declineCallBtn").addEventListener("click", async () => { stopRingtone(); if (incomingCallDoc) await updateDoc(doc(db, "calls", incomingCallDoc.id), { status: "declined" }).catch(() => {}); $("incomingCallModal").classList.add("hidden"); });
-    async function endCall(updateRemote = true) {
-      stopRingtone();
-      if (updateRemote && activeCallId) await updateDoc(doc(db, "calls", activeCallId), { status: "ended" }).catch(() => {});
-      [unsubscribeCallDoc, unsubscribeCandidates].forEach((u) => u && u()); unsubscribeCallDoc = null; unsubscribeCandidates = null;
-      if (pc) { pc.close(); pc = null; } if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      activeCallId = null; $("callOverlay").classList.add("hidden");
-    }
+    async function endCall(updateRemote = true) { stopRingtone(); if (updateRemote && activeCallId) await updateDoc(doc(db, "calls", activeCallId), { status: "ended" }).catch(() => {}); [unsubCallDoc, unsubCands].forEach((u) => u && u()); if (pc) { pc.close(); pc = null; } if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; } activeCallId = null; $("callOverlay").classList.add("hidden"); }
     $("toggleMuteBtn").addEventListener("click", () => { const t = localStream?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; $("toggleMuteBtn").textContent = t.enabled ? "Mute" : "Unmute"; } });
     $("toggleCamBtn").addEventListener("click", () => { const t = localStream?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; $("toggleCamBtn").textContent = t.enabled ? "Cam Off" : "Cam On"; } });
     $("endCallBtn").addEventListener("click", () => endCall(true));
 
-    /* Dock */
+    $("authToggleBtn").addEventListener("click", () => { isSignUp = !isSignUp; $("nameInput").classList.toggle("hidden", !isSignUp); $("authSubmitBtn").textContent = isSignUp ? "Sign Up" : "Sign In"; });
+    $("authSubmitBtn").addEventListener("click", async () => {
+      const email = $("emailInput").value.trim(), pass = $("passwordInput").value, name = $("nameInput").value.trim() || "Talker";
+      if (!email || pass.length < 6) return;
+      try {
+        if (isSignUp) { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, email: email.toLowerCase(), displayName: name, talkId: makeTalkId(), createdAt: serverTimestamp() }); await sendEmailVerification(cred.user); }
+        else { await signInWithEmailAndPassword(auth, email, pass); }
+        rememberAccount(email, pass, name);
+      } catch (e) { alert(e?.message || "Auth failed."); }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      renderAccountsList();
+      if (!user) { [unsubMsgs, unsubThreads, unsubGroups, unsubEchoes, unsubChatMeta, unsubIncoming].forEach((u) => u && u()); endCall(false); stopRingtone(); currentProfile = null; $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("settingsScreen").classList.add("hidden"); $("dock").classList.add("hidden"); return; }
+      const ref = doc(db, "users", user.uid), snap = await getDoc(ref);
+      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, email: user.email || "", displayName: "Talker", talkId: makeTalkId() };
+      if (!snap.exists()) await setDoc(ref, { ...currentProfile, createdAt: serverTimestamp() });
+      usersCache.set(user.uid, currentProfile);
+      $("userNameLabel").textContent = currentProfile.displayName; $("myTalkId").textContent = currentProfile.talkId;
+      $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden");
+      subscribeInbox(user.uid); subscribeIncomingCalls(user.uid);
+      unsubEchoes = onSnapshot(query(collection(db, "echoes"), orderBy("createdAt", "desc")), (s) => { allEchoes = []; s.forEach((d) => allEchoes.push({ id: d.id, ...d.data() })); renderEchoesUI(); });
+    });
+
+    $("copyIdBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(currentProfile.talkId); $("copyIdBtn").textContent = "Copied!"; setTimeout(() => ($("copyIdBtn").textContent = "Copy"), 1500); } catch {} });
+    $("openChatBtn").addEventListener("click", async () => {
+      const tid = $("lookupInput").value.trim().toUpperCase(); if (!tid || tid === currentProfile.talkId) return;
+      const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", tid)));
+      if (snap.empty) return alert("User not found.");
+      $("lookupInput").value = ""; await openDmThread(snap.docs[0].data());
+    });
+
     const tabButtons = [...$("dock").querySelectorAll("button[data-tab]")];
     tabButtons.forEach((btn, idx) => {
       btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab; $("tabTitle").textContent = tab;
-        $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("settingsScreen").classList.add("hidden");
+        const tab = btn.dataset.tab; $("tabTitle").textContent = tab === "Community" ? "Chats" : tab;
+        $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("settingsScreen").classList.add("hidden"); $("threadWrap").classList.add("hidden");
         $("dock").style.setProperty("--tab-index", String(idx));
         tabButtons.forEach((b) => { const a = b === btn; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
-        $("threadWrap").classList.add("hidden");
-        $("inboxWrap").classList.toggle("hidden", tab !== "Chats");
+        if (tab === "Community") { inboxFilter = "groups"; document.querySelectorAll(".pill-btn[data-filter]").forEach((x) => x.classList.toggle("active", x.dataset.filter === "groups")); renderInbox(); }
+        else if (tab === "Chats") { inboxFilter = "all"; document.querySelectorAll(".pill-btn[data-filter]").forEach((x) => x.classList.toggle("active", x.dataset.filter === "all")); renderInbox(); }
+        $("inboxWrap").classList.toggle("hidden", tab !== "Chats" && tab !== "Community");
         $("callsPanel").classList.toggle("hidden", tab !== "Calls");
         $("echoesPanel").classList.toggle("hidden", tab !== "Echoes");
-        $("communityPanel").classList.toggle("hidden", tab !== "Community");
         $("placeholderPanel").classList.toggle("hidden", tab !== "Games");
         if (tab === "Games") { $("placeholderTitle").textContent = "Games"; $("placeholderDesc").textContent = "Ready for mini-games next."; }
       });
