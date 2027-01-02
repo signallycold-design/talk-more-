@@ -158,7 +158,6 @@
     .msg-react-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,215,226,0.24); }
     .typing-bar { font-size: 11.5px; color: #ff9ab0; padding: 0 8px; min-height: 16px; }
 
-    /* WhatsApp-style custom voice note player */
     .wa-voice { display: flex; align-items: center; gap: 9px; min-width: 215px; padding: 2px 0; }
     .wa-play-btn { width: 34px; height: 34px; border-radius: 999px; border: none; padding: 0; display: grid; place-items: center; flex: 0 0 auto; background: rgba(255,255,255,0.22); box-shadow: none; font-size: 13px; }
     .wa-track-wrap { flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -168,24 +167,14 @@
     .wa-voice-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; opacity: 0.9; }
     .wa-speed { border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.24); box-shadow: none; padding: 2px 6px; font-size: 10px; }
 
-    /* WhatsApp-style video bubble + view-once pill */
     .vid-box { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 6px; background: #000; }
     .vid-box video { width: 100%; max-height: 250px; object-fit: cover; display: block; }
-    .vid-play-overlay {
-      position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.28); cursor: pointer;
-    }
+    .vid-play-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.28); cursor: pointer; }
     .vid-play-circle { width: 52px; height: 52px; border-radius: 999px; display: grid; place-items: center; background: rgba(20, 8, 14, 0.72); border: 1px solid rgba(255,255,255,0.45); font-size: 20px; }
-    .vo-pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
-      background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.35); color: #fff; font-size: 13px; font-weight: 700; box-shadow: none;
-    }
+    .vo-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.35); color: #fff; font-size: 13px; font-weight: 700; box-shadow: none; }
     .vo-ring { width: 20px; height: 20px; border-radius: 999px; border: 1.8px dashed #fff; display: grid; place-items: center; font-size: 10px; }
 
-    .mention-popover {
-      position: absolute; left: 6px; right: 6px; bottom: 72px; z-index: 30;
-      border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto;
-      background: rgba(24, 9, 16, 0.96); border: 1px solid var(--rim-light); box-shadow: 0 14px 36px rgba(0,0,0,0.75);
-    }
+    .mention-popover { position: absolute; left: 6px; right: 6px; bottom: 72px; z-index: 30; border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; background: rgba(24, 9, 16, 0.96); border: 1px solid var(--rim-light); box-shadow: 0 14px 36px rgba(0,0,0,0.75); }
     .mention-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 14px; cursor: pointer; font-size: 13.5px; }
     .mention-item:hover { background: rgba(255,77,109,0.22); }
 
@@ -200,7 +189,6 @@
     .msg-actions button { padding: 4px 9px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.1); border: 1px solid var(--rim-subtle); box-shadow: none; }
     .msg-actions button.del { color: #ff8fa6; border-color: rgba(255, 77, 109, 0.35); }
 
-    /* Echoes */
     .echo-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
     .echo-strip::-webkit-scrollbar { display: none; }
     .echo-tile { flex: 0 0 116px; height: 164px; border-radius: 22px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden; }
@@ -449,7 +437,7 @@
       <strong id="settingsDisplayName"></strong>
       <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
       <div style="display:flex; gap:8px;">
-        <button type="button" id="changePhotoBtn" class="icon-btn">Change Photo (Optional)</button>
+        <button type="button" id="changePhotoBtn" class="icon-btn">Change Photo (Gallery)</button>
         <button type="button" id="removePhotoBtn" class="ghost">Remove</button>
       </div>
     </div>
@@ -490,7 +478,7 @@
       <div style="display:flex; gap:12px; align-items:center;">
         <div id="newGroupAvatar" class="avatar" style="width:58px;height:58px;">👥</div>
         <input id="newGroupPhotoInput" type="file" accept="image/*" class="hidden" />
-        <button type="button" id="pickNewGroupPhotoBtn" class="icon-btn">Group Photo (Optional)</button>
+        <button type="button" id="pickNewGroupPhotoBtn" class="icon-btn">Pick from Gallery</button>
       </div>
       <input id="newGroupName" type="text" placeholder="Group name" />
       <textarea id="newGroupDesc" placeholder="Group description (optional)"></textarea>
@@ -508,11 +496,12 @@
     </div>
     <div class="card" style="align-items:center; text-align:center;">
       <input id="groupPhotoReplaceInput" type="file" accept="image/*" class="hidden" />
-      <div id="groupInfoAvatar" class="avatar" style="width:82px;height:82px;font-size:26px;cursor:pointer;" title="Tap to change group photo">👥</div>
+      <div id="groupInfoAvatar" class="avatar" style="width:82px;height:82px;font-size:26px;cursor:pointer;" title="Tap to pick photo from gallery">👥</div>
       <h3 id="groupInfoName" style="margin:0;"></h3>
       <div id="groupInfoSub" class="muted"></div>
       <p id="groupInfoDesc" class="muted"></p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" id="changeGroupPhotoBtn" class="icon-btn">Change Photo</button>
         <button type="button" id="copyInviteLinkBtn" class="icon-btn">Copy Invite Link</button>
         <button type="button" id="openAddFromChatsBtn" class="icon-btn">Add Members</button>
       </div>
@@ -527,6 +516,11 @@
     <div id="groupInfoMembersTab" class="chat-list"></div>
     <div id="groupInfoMediaTab" class="hidden" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;"></div>
     <div id="groupInfoSettingsTab" class="card hidden">
+      <div class="tiny">WHO CAN EDIT GROUP INFO &amp; PROFILE PIC</div>
+      <select id="groupEditInfoSelect">
+        <option value="admins">All admins</option>
+        <option value="all">All members</option>
+      </select>
       <div class="tiny">DISAPPEARING MESSAGES</div>
       <select id="groupDisappearSelect">
         <option value="0">Off</option><option value="3600">1 Hour</option><option value="86400">24 Hours</option><option value="604800">7 Days</option>
@@ -706,9 +700,20 @@
     const highlightTags = (text) => escapeHtml(text).replace(/(@all|@[A-Za-z0-9_]+)/g, '<span class="tag-pill">$1</span>');
     const avatarHtml = (name, photoUrl) => photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name)}" />` : initials(name);
 
+    function isGroupAdmin(g, uid = currentProfile?.uid) {
+      if (!g || !uid) return false;
+      const admins = Array.isArray(g.admins) ? g.admins : [];
+      return g.ownerId === uid || admins.includes(uid) || (admins.length === 0 && !g.ownerId);
+    }
+    function canEditGroupInfo(g, uid = currentProfile?.uid) {
+      if (!g || !uid) return false;
+      if ((g.editInfoMode || "admins") === "all") return true;
+      return isGroupAdmin(g, uid);
+    }
+
     function showToast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
     function getFavGroups() { try { return JSON.parse(localStorage.getItem(FAV_GROUPS_KEY) || "[]"); } catch { return []; } }
@@ -802,9 +807,12 @@
     $("changePhotoBtn").addEventListener("click", () => $("profilePhotoInput").click());
     $("profilePhotoInput").addEventListener("change", async () => {
       const f = $("profilePhotoInput").files?.[0]; if (!f || !currentProfile) return;
-      const up = await uploadToCloudinary(f, "avatars");
-      await updateDoc(doc(db, "users", currentProfile.uid), { photoUrl: up.url });
-      currentProfile.photoUrl = up.url; refreshProfileAvatars(); showToast("Photo updated");
+      try {
+        showToast("Uploading...");
+        const up = await uploadToCloudinary(f, "avatars");
+        await updateDoc(doc(db, "users", currentProfile.uid), { photoUrl: up.url });
+        currentProfile.photoUrl = up.url; refreshProfileAvatars(); showToast("Photo updated");
+      } catch (e) { showToast(e?.message || "Upload failed"); }
     });
     $("removePhotoBtn").addEventListener("click", async () => {
       if (!currentProfile) return;
@@ -858,7 +866,12 @@
         groupsMap.clear();
         snap.forEach((d) => { const data = d.data() || {}; groupsMap.set(d.id, { id: d.id, ...data, updatedAtMs: data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now() }); });
         renderInbox();
-        if (activeThread?.kind === "group" && groupsMap.has(activeThread.id)) activeThread = { kind: "group", ...groupsMap.get(activeThread.id) };
+        if (activeThread?.kind === "group" && groupsMap.has(activeThread.id)) {
+          activeThread = { kind: "group", ...groupsMap.get(activeThread.id) };
+          $("threadAvatar").innerHTML = avatarHtml(activeThread.name, activeThread.photoUrl);
+          $("peerName").textContent = activeThread.name;
+          if (!$("groupInfoScreen").classList.contains("hidden")) renderGroupInfoScreen();
+        }
       });
       if (unsubCallLogs) unsubCallLogs();
       unsubCallLogs = onSnapshot(query(collection(db, "users", uid, "callLogs"), orderBy("createdAt", "desc")), (snap) => {
@@ -878,7 +891,7 @@
       $("appView").classList.add("hidden"); $("dock").classList.add("hidden"); $("createGroupScreen").classList.remove("hidden");
     });
     $("closeCreateGroupBtn").addEventListener("click", () => { $("createGroupScreen").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden"); });
-    $("pickNewGroupPhotoBtn").addEventListener("click", () => $("newGroupPhotoInput").click());
+    $("pickNewGroupPhotoBtn").addEventListener("click", () => { $("newGroupPhotoInput").value = ""; $("newGroupPhotoInput").click(); });
     $("newGroupPhotoInput").addEventListener("change", () => {
       newGroupPhotoFile = $("newGroupPhotoInput").files?.[0] || null;
       if (newGroupPhotoFile) $("newGroupAvatar").innerHTML = `<img src="${URL.createObjectURL(newGroupPhotoFile)}" alt="group" />`;
@@ -892,10 +905,10 @@
       const ref = await addDoc(collection(db, "communities"), {
         name, description: $("newGroupDesc").value.trim(), photoUrl, inviteCode,
         ownerId: currentProfile.uid, admins: [currentProfile.uid], members: [...new Set([currentProfile.uid, ...checked])],
-        onlyAdminsMsg: false, disappearSec: 0, typing: {}, unreadBy: {}, lastMessage: "Group created", updatedAt: serverTimestamp()
+        editInfoMode: "admins", onlyAdminsMsg: false, disappearSec: 0, typing: {}, unreadBy: {}, lastMessage: "Group created", updatedAt: serverTimestamp()
       });
       $("createGroupScreen").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden");
-      openGroupThread({ id: ref.id, name, photoUrl, inviteCode, admins: [currentProfile.uid], members: [...new Set([currentProfile.uid, ...checked])] });
+      openGroupThread({ id: ref.id, name, photoUrl, inviteCode, ownerId: currentProfile.uid, admins: [currentProfile.uid], members: [...new Set([currentProfile.uid, ...checked])] });
     });
 
     /* Group Info (WhatsApp-style) */
@@ -903,14 +916,17 @@
       if (!activeThread || activeThread.kind !== "group") return;
       const g = groupsMap.get(activeThread.id) || activeThread;
       activeThread = { kind: "group", ...g };
-      const isAdmin = (g.admins || []).includes(currentProfile.uid);
+      const admin = isGroupAdmin(g);
+      const canEdit = canEditGroupInfo(g);
       $("groupInfoAvatar").innerHTML = avatarHtml(g.name, g.photoUrl);
       $("groupInfoName").textContent = g.name;
       $("groupInfoSub").textContent = `Group · ${(g.members || []).length} members`;
       $("groupInfoDesc").textContent = g.description || "";
+      $("groupEditInfoSelect").value = g.editInfoMode || "admins";
       $("groupDisappearSelect").value = String(g.disappearSec || 0);
       $("onlyAdminsMsgCheck").checked = Boolean(g.onlyAdminsMsg);
-      $("deleteGroupBtn").classList.toggle("hidden", !isAdmin);
+      $("deleteGroupBtn").classList.toggle("hidden", !admin);
+      $("changeGroupPhotoBtn").disabled = !canEdit;
       $("groupFavState").textContent = getFavGroups().includes(g.id) ? "ON" : "OFF";
       const dt = g.createdAt?.toDate ? g.createdAt.toDate().toLocaleDateString() : "";
       const creator = usersCache.get(g.ownerId)?.displayName || "Admin";
@@ -920,10 +936,10 @@
       $("groupInfoMembersTab").innerHTML = "";
       (g.members || []).forEach((uid) => {
         const u = usersCache.get(uid) || { displayName: uid };
-        const mAdmin = (g.admins || []).includes(uid);
+        const mAdmin = isGroupAdmin(g, uid);
         const row = document.createElement("div"); row.className = "chat-row";
         row.innerHTML = `<div class="avatar">${avatarHtml(u.displayName, u.photoUrl)}</div><div class="row-meta"><div class="row-title">${escapeHtml(u.displayName)}</div><div class="row-sub">${mAdmin ? "Group Admin" : "Member"}</div></div>`;
-        if (isAdmin && uid !== currentProfile.uid) {
+        if (admin && uid !== currentProfile.uid) {
           const p = document.createElement("button"); p.type = "button"; p.className = "pin-btn"; p.textContent = mAdmin ? "Demote" : "Make Admin";
           p.addEventListener("click", async () => { await updateDoc(doc(db, "communities", g.id), { admins: mAdmin ? arrayRemove(uid) : arrayUnion(uid) }); renderGroupInfoScreen(); });
           const r = document.createElement("button"); r.type = "button"; r.className = "pin-btn"; r.textContent = "Remove";
@@ -942,26 +958,35 @@
       });
     }
 
+    function triggerGroupPhotoPick() {
+      const g = groupsMap.get(activeThread?.id) || activeThread;
+      if (!canEditGroupInfo(g)) return showToast("Admins only in group settings");
+      $("groupPhotoReplaceInput").value = "";
+      $("groupPhotoReplaceInput").click();
+    }
+
     $("threadHeaderTap").addEventListener("click", async () => {
       if (!activeThread || activeThread.kind !== "group") return;
       await renderGroupInfoScreen();
       $("appView").classList.add("hidden"); $("groupInfoScreen").classList.remove("hidden");
     });
 
-    $("groupInfoAvatar").addEventListener("click", () => {
-      const g = groupsMap.get(activeThread?.id) || activeThread;
-      if (!(g?.admins || []).includes(currentProfile?.uid)) return showToast("Only admins can change photo");
-      $("groupPhotoReplaceInput").click();
-    });
+    $("groupInfoAvatar").addEventListener("click", triggerGroupPhotoPick);
+    $("changeGroupPhotoBtn").addEventListener("click", triggerGroupPhotoPick);
+
     $("groupPhotoReplaceInput").addEventListener("change", async () => {
       const f = $("groupPhotoReplaceInput").files?.[0]; if (!f || !activeThread) return;
-      showToast("Uploading...");
-      const up = await uploadToCloudinary(f, "groups");
-      await updateDoc(doc(db, "communities", activeThread.id), { photoUrl: up.url });
-      activeThread.photoUrl = up.url;
-      $("threadAvatar").innerHTML = avatarHtml(activeThread.name, up.url);
-      await renderGroupInfoScreen();
-      showToast("Group photo updated");
+      try {
+        showToast("Uploading...");
+        const up = await uploadToCloudinary(f, "groups");
+        const patch = { photoUrl: up.url };
+        if (isGroupAdmin(activeThread) && !Array.isArray(activeThread.admins)) patch.admins = [currentProfile.uid];
+        await updateDoc(doc(db, "communities", activeThread.id), patch);
+        activeThread.photoUrl = up.url;
+        $("threadAvatar").innerHTML = avatarHtml(activeThread.name, up.url);
+        await renderGroupInfoScreen();
+        showToast("Group photo updated");
+      } catch (e) { showToast(e?.message || "Photo upload failed"); }
     });
 
     document.querySelectorAll(".pill-btn[data-ginfo]").forEach((b) => {
@@ -992,7 +1017,12 @@
     });
     $("closeAddFromChatsBtn").addEventListener("click", () => { $("addFromChatsModal").classList.add("hidden"); renderGroupInfoScreen(); });
     $("saveGroupPermBtn").addEventListener("click", async () => {
-      await updateDoc(doc(db, "communities", activeThread.id), { disappearSec: Number($("groupDisappearSelect").value || 0), onlyAdminsMsg: $("onlyAdminsMsgCheck").checked });
+      await updateDoc(doc(db, "communities", activeThread.id), {
+        editInfoMode: $("groupEditInfoSelect").value || "admins",
+        disappearSec: Number($("groupDisappearSelect").value || 0),
+        onlyAdminsMsg: $("onlyAdminsMsgCheck").checked
+      });
+      await renderGroupInfoScreen();
       showToast("Saved");
     });
     $("groupFavBtn").addEventListener("click", () => { const on = toggleFavGroup(activeThread.id); $("groupFavState").textContent = on ? "ON" : "OFF"; showToast(on ? "Added to favorites" : "Removed"); });
@@ -1114,7 +1144,7 @@
       if (unsubMsgs) unsubMsgs();
       unsubMsgs = onSnapshot(query(colRef, orderBy("createdAt", "asc")), (msgSnap) => {
         $("messagesList").innerHTML = ""; lastThreadMsgs = [];
-        const nowMs = Date.now(), gMeta = isGroup ? (groupsMap.get(roomOrGroupId) || activeThread) : null, isAdmin = isGroup && (gMeta?.admins || []).includes(currentProfile.uid);
+        const nowMs = Date.now(), gMeta = isGroup ? (groupsMap.get(roomOrGroupId) || activeThread) : null, admin = isGroup && isGroupAdmin(gMeta);
         msgSnap.forEach((docSnap) => {
           const d = docSnap.data(), msgId = docSnap.id; lastThreadMsgs.push({ id: msgId, ...d });
           const expMs = d.expiresAt?.toMillis ? d.expiresAt.toMillis() : 0;
@@ -1186,7 +1216,7 @@
             const actions = document.createElement("div"); actions.className = "msg-actions";
             MSG_REACTIONS.forEach((emoji) => { const b = document.createElement("button"); b.type = "button"; b.textContent = emoji; b.addEventListener("click", async () => { const cur = Array.isArray(rx[emoji]) ? rx[emoji] : []; await updateDoc(doc(colRef, msgId), { [`reactions.${emoji}`]: cur.includes(currentProfile.uid) ? cur.filter((u) => u !== currentProfile.uid) : [...cur, currentProfile.uid] }); }); actions.appendChild(b); });
             const fwd = document.createElement("button"); fwd.type = "button"; fwd.textContent = "Forward"; fwd.addEventListener("click", () => openForwardModal(d)); actions.appendChild(fwd);
-            if (isMine || isAdmin) {
+            if (isMine || admin) {
               if (isMine) { const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit"; ed.addEventListener("click", async () => { const u = prompt("Edit:", d.text || ""); if (u?.trim()) await updateDoc(doc(colRef, msgId), { text: u.trim(), edited: true }); }); actions.appendChild(ed); }
               const dl = document.createElement("button"); dl.type = "button"; dl.className = "del"; dl.textContent = isGroup ? "Delete for everyone" : "Delete";
               dl.addEventListener("click", async () => { await deleteDoc(doc(colRef, msgId)); showToast("Deleted"); });
@@ -1286,7 +1316,7 @@
       try { await startCameraStream(); } catch {}
       $("cameraModal").classList.remove("hidden");
     });
-    $("openGalleryPickerBtn").addEventListener("click", () => $("galleryPickerInput").click());
+    $("openGalleryPickerBtn").addEventListener("click", () => { $("galleryPickerInput").value = ""; $("galleryPickerInput").click(); });
     $("galleryPickerInput").addEventListener("change", () => {
       galleryFiles = [...$("galleryPickerInput").files || []];
       selectedGalleryIdx = galleryFiles.length ? 0 : -1;
@@ -1323,7 +1353,7 @@
       const isVO = viewOnceEnabled && Boolean(pendingChatFile);
       if (activeThread.kind === "group") {
         const g = groupsMap.get(activeThread.id) || activeThread;
-        if (g.onlyAdminsMsg && !(g.admins || []).includes(currentProfile.uid)) return showToast("Only admins can message");
+        if (g.onlyAdminsMsg && !isGroupAdmin(g)) return showToast("Only admins can message");
         if (pendingChatFile) { const up = await uploadToCloudinary(pendingChatFile, `groups/${activeThread.id}`); mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName; pendingChatFile = null; viewOnceEnabled = false; updateChatAttachPill(); }
         const preview = isVO ? `① ${mediaType === "audio" ? "Voice" : mediaType === "video" ? "Video" : "Photo"}` : `${currentProfile.displayName}: ${text || (mediaType === "audio" ? "🎙 Voice note" : `📎 ${fileName || mediaType}`)}`;
         await addDoc(collection(db, "communities", activeThread.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], reactions: {}, createdAt: serverTimestamp() });
