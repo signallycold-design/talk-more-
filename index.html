@@ -99,7 +99,7 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
     .title { font-size: 27px; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
 
-    .id-banner { border-radius: 22px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; background: radial-gradient(circle at 18% 0%, rgba(255, 77, 109, 0.32), transparent 62%), rgba(24, 9, 16, 0.72); }
+    .id-banner { border-radius: 22px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: radial-gradient(circle at 18% 0%, rgba(255, 77, 109, 0.32), transparent 62%), rgba(24, 9, 16, 0.72); }
     .tiny { font-size: 10px; letter-spacing: 1.4px; color: #ff8fa6; font-weight: 700; text-transform: uppercase; }
     .talk-id { font-size: 18px; font-weight: 800; margin-top: 2px; }
 
@@ -141,6 +141,7 @@
     .thread-peer { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
     .thread-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .thread-id { font-size: 11px; color: #ff8fa6; }
+    .thread-id.online { color: #86efac; }
 
     .messages { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px; }
     .msg-group { display: flex; flex-direction: column; gap: 4px; }
@@ -150,6 +151,11 @@
     .bubble { max-width: 84%; padding: 10px 13px; border-radius: 19px; font-size: 14px; line-height: 1.4; word-wrap: break-word; cursor: pointer; }
     .bubble.mine { background: linear-gradient(180deg, #ff5274 0%, #c81e47 100%); border: 1px solid rgba(255, 200, 215, 0.28); }
     .bubble.theirs { background: var(--glass-elevated); border: 1px solid var(--rim-subtle); }
+    .reply-quote {
+      border-left: 3px solid rgba(255,255,255,0.72); background: rgba(0,0,0,0.22);
+      border-radius: 10px; padding: 5px 8px; margin-bottom: 6px; font-size: 12px;
+    }
+    .reply-quote-name { font-weight: 700; font-size: 10.5px; color: #fde68a; }
     .bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 10px; opacity: 0.78; margin-top: 4px; }
     .ticks { font-size: 11px; font-weight: 700; letter-spacing: -1px; color: rgba(255,255,255,0.75); }
     .ticks.seen { color: var(--seen); }
@@ -287,7 +293,10 @@
             <div id="myTalkId" class="talk-id">TM--------</div>
           </div>
         </div>
-        <button id="copyIdBtn" class="icon-btn">Copy</button>
+        <div style="display:flex; gap:6px;">
+          <button id="shareIdBtn" class="icon-btn">Share</button>
+          <button id="copyIdBtn" class="icon-btn">Copy</button>
+        </div>
       </div>
 
       <div class="filter-pills">
@@ -331,6 +340,11 @@
       <div id="messagesList" class="messages"></div>
       <div id="typingIndicator" class="typing-bar"></div>
       <div id="mentionPopover" class="mention-popover hidden"></div>
+
+      <div id="replyPreviewPill" class="attach-pill hidden">
+        <span id="replyPreviewText"></span>
+        <button type="button" id="clearReplyBtn" class="pin-btn">✕</button>
+      </div>
 
       <div id="chatAttachPill" class="attach-pill hidden">
         <span id="chatAttachLabel"></span>
@@ -435,11 +449,20 @@
     <div class="card" style="align-items:center; text-align:center;">
       <div id="settingsAvatar" class="avatar" style="width:74px;height:74px;font-size:24px;">TM</div>
       <strong id="settingsDisplayName"></strong>
+      <div id="settingsUserSub" class="muted"></div>
       <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
       <div style="display:flex; gap:8px;">
         <button type="button" id="changePhotoBtn" class="icon-btn">Change Photo (Gallery)</button>
         <button type="button" id="removePhotoBtn" class="ghost">Remove</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="tiny">EDIT PROFILE</div>
+      <input id="editDisplayNameInput" type="text" placeholder="Display name" />
+      <input id="editUsernameInput" type="text" placeholder="Username (e.g. venny)" autocapitalize="none" />
+      <textarea id="editBioInput" placeholder="Bio (optional)"></textarea>
+      <button id="saveProfileBtn" type="button">Save Profile</button>
     </div>
 
     <div class="card">
@@ -682,6 +705,7 @@
     const rtcConfig = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 
     let isSignUp = false, currentProfile = null, activeThread = null, activeColRef = null, selectedMsgId = null, inboxFilter = "all";
+    let replyToMsg = null;
     let pendingEchoFile = null, pendingChatFile = null, viewOnceEnabled = false, newGroupPhotoFile = null;
     let cameraStream = null, cameraFacing = "user", cameraMode = "photo", camRecorder = null, camChunks = [];
     let galleryFiles = [], selectedGalleryIdx = -1;
@@ -689,7 +713,7 @@
     let messageToForward = null, allEchoes = [], viewerQueue = [], viewerIndex = 0, lastThreadMsgs = [];
     let activeChannel = null, allChannels = [];
     let threadsMap = new Map(), groupsMap = new Map(), callLogs = [], usersCache = new Map(), chatSettingsMap = new Map();
-    let unsubMsgs = null, unsubThreads = null, unsubGroups = null, unsubCallLogs = null, unsubEchoes = null, unsubChatMeta = null, unsubIncoming = null, unsubChannels = null, unsubChannelPosts = null;
+    let unsubMsgs = null, unsubThreads = null, unsubGroups = null, unsubCallLogs = null, unsubEchoes = null, unsubChatMeta = null, unsubPeerPresence = null, unsubIncoming = null, unsubChannels = null, unsubChannelPosts = null;
     let typingTimer = null, ringtoneTimer = null, toastTimer = null, activeAudio = null;
     let pc = null, localStream = null, activeCallId = null, incomingCallDoc = null, unsubCallDoc = null, unsubCands = null, pendingIce = [], remoteReady = false;
 
@@ -715,6 +739,21 @@
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
+
+    function updatePresence(online) {
+      if (!currentProfile?.uid) return;
+      updateDoc(doc(db, "users", currentProfile.uid), { online: Boolean(online), lastSeen: serverTimestamp() }).catch(() => {});
+    }
+    window.addEventListener("visibilitychange", () => updatePresence(!document.hidden));
+    window.addEventListener("beforeunload", () => updatePresence(false));
+
+    function setReplyTarget(msg) {
+      replyToMsg = msg ? { id: msg.id, senderName: msg.senderName || (msg.senderId === currentProfile?.uid ? "You" : activeThread?.name || "Member"), text: msg.text || msg.fileName || (msg.mediaType ? `[${msg.mediaType}]` : "") } : null;
+      $("replyPreviewPill").classList.toggle("hidden", !replyToMsg);
+      $("replyPreviewText").textContent = replyToMsg ? `Replying to ${replyToMsg.senderName}: ${replyToMsg.text}` : "";
+      if (replyToMsg) $("messageInput").focus();
+    }
+    $("clearReplyBtn").addEventListener("click", () => setReplyTarget(null));
 
     function getFavGroups() { try { return JSON.parse(localStorage.getItem(FAV_GROUPS_KEY) || "[]"); } catch { return []; } }
     function toggleFavGroup(id) {
@@ -793,17 +832,32 @@
       $("myAvatar").innerHTML = avatarHtml(currentProfile.displayName, currentProfile.photoUrl);
       $("settingsAvatar").innerHTML = avatarHtml(currentProfile.displayName, currentProfile.photoUrl);
       $("settingsDisplayName").textContent = currentProfile.displayName;
+      $("settingsUserSub").textContent = [currentProfile.username ? `@${currentProfile.username}` : "", currentProfile.bio || ""].filter(Boolean).join(" · ");
+      $("userNameLabel").textContent = currentProfile.displayName;
     }
 
-    /* Settings & Profile Photo */
+    /* Settings & Profile Editor */
     $("menuBtn").addEventListener("click", () => {
       const s = getAppSettings(); $("ringtoneSelect").value = s.ringtone; $("defaultDisappearSelect").value = String(s.defaultDisappearSec);
+      $("editDisplayNameInput").value = currentProfile?.displayName || "";
+      $("editUsernameInput").value = currentProfile?.username || "";
+      $("editBioInput").value = currentProfile?.bio || "";
       refreshProfileAvatars(); renderAccountsList();
       $("appView").classList.add("hidden"); $("dock").classList.add("hidden"); $("settingsScreen").classList.remove("hidden");
     });
+    $("saveProfileBtn").addEventListener("click", async () => {
+      if (!currentProfile) return;
+      const displayName = $("editDisplayNameInput").value.trim() || currentProfile.displayName;
+      const username = $("editUsernameInput").value.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const bio = $("editBioInput").value.trim();
+      await updateDoc(doc(db, "users", currentProfile.uid), { displayName, username, bio });
+      currentProfile.displayName = displayName; currentProfile.username = username; currentProfile.bio = bio;
+      usersCache.set(currentProfile.uid, currentProfile);
+      refreshProfileAvatars(); showToast("Profile saved");
+    });
     $("backFromSettingsBtn").addEventListener("click", () => { $("settingsScreen").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden"); });
     $("saveSettingsBtn").addEventListener("click", () => { saveAppSettings({ ringtone: $("ringtoneSelect").value, defaultDisappearSec: Number($("defaultDisappearSelect").value || 0) }); showToast("Saved"); });
-    $("settingsLogoutBtn").addEventListener("click", () => { $("backFromSettingsBtn").click(); signOut(auth); });
+    $("settingsLogoutBtn").addEventListener("click", () => { updatePresence(false); $("backFromSettingsBtn").click(); signOut(auth); });
     $("changePhotoBtn").addEventListener("click", () => $("profilePhotoInput").click());
     $("profilePhotoInput").addEventListener("change", async () => {
       const f = $("profilePhotoInput").files?.[0]; if (!f || !currentProfile) return;
@@ -911,7 +965,7 @@
       openGroupThread({ id: ref.id, name, photoUrl, inviteCode, ownerId: currentProfile.uid, admins: [currentProfile.uid], members: [...new Set([currentProfile.uid, ...checked])] });
     });
 
-    /* Group Info (WhatsApp-style) */
+    /* Group Info */
     async function renderGroupInfoScreen() {
       if (!activeThread || activeThread.kind !== "group") return;
       const g = groupsMap.get(activeThread.id) || activeThread;
@@ -1104,10 +1158,21 @@
     }
     async function openDmThread(peer) {
       activeThread = { kind: "dm", peerUid: peer.peerUid || peer.uid, name: peer.peerName || peer.displayName, photoUrl: peer.peerPhotoUrl || "", talkId: peer.peerTalkId || peer.talkId || "" };
-      $("peerName").textContent = activeThread.name; $("peerIdLabel").textContent = activeThread.talkId;
+      $("peerName").textContent = activeThread.name;
+      $("peerIdLabel").textContent = activeThread.talkId;
+      $("peerIdLabel").classList.remove("online");
       $("threadAvatar").innerHTML = avatarHtml(activeThread.name, activeThread.photoUrl);
       $("dmCallActions").classList.remove("hidden"); $("mentionPopover").classList.add("hidden");
+      setReplyTarget(null);
       showThreadShell();
+      if (unsubPeerPresence) unsubPeerPresence();
+      unsubPeerPresence = onSnapshot(doc(db, "users", activeThread.peerUid), (s) => {
+        if (!s.exists() || activeThread?.kind !== "dm") return;
+        const u = s.data();
+        if (u.online) { $("peerIdLabel").textContent = "Online"; $("peerIdLabel").classList.add("online"); }
+        else if (u.lastSeen?.toMillis) { $("peerIdLabel").textContent = `Last seen ${formatTime(u.lastSeen.toMillis())}`; $("peerIdLabel").classList.remove("online"); }
+        else { $("peerIdLabel").textContent = activeThread.talkId; $("peerIdLabel").classList.remove("online"); }
+      });
       await setDoc(doc(db, "users", currentProfile.uid, "threads", activeThread.peerUid), { unread: 0 }, { merge: true });
       const room = roomIdFor(currentProfile.uid, activeThread.peerUid);
       activeColRef = collection(db, "chats", room, "messages");
@@ -1115,10 +1180,13 @@
       subscribeMessages(activeColRef, room, false);
     }
     async function openGroupThread(group) {
+      if (unsubPeerPresence) { unsubPeerPresence(); unsubPeerPresence = null; }
       activeThread = { kind: "group", ...group };
       $("peerName").textContent = group.name; $("peerIdLabel").textContent = `${(group.members || []).length} members`;
+      $("peerIdLabel").classList.remove("online");
       $("threadAvatar").innerHTML = avatarHtml(group.name, group.photoUrl);
       $("dmCallActions").classList.add("hidden");
+      setReplyTarget(null);
       await loadUserProfiles(group.members || []);
       showThreadShell();
       await updateDoc(doc(db, "communities", group.id), { [`unreadBy.${currentProfile.uid}`]: 0 }).catch(() => {});
@@ -1159,6 +1227,11 @@
 
           if (isGroup && !isMine) { const sn = document.createElement("div"); sn.className = "tiny"; sn.textContent = d.senderName || "Member"; bubble.appendChild(sn); }
           if (d.forwarded) { const fw = document.createElement("div"); fw.className = "tiny"; fw.textContent = "↪ Forwarded"; bubble.appendChild(fw); }
+          if (d.replyTo?.text) {
+            const rq = document.createElement("div"); rq.className = "reply-quote";
+            rq.innerHTML = `<div class="reply-quote-name">${escapeHtml(d.replyTo.senderName || "Reply")}</div><div>${escapeHtml(d.replyTo.text)}</div>`;
+            bubble.appendChild(rq);
+          }
 
           const kindLabel = d.mediaType === "audio" ? "Voice" : d.mediaType === "video" ? "Video" : "Photo";
           if (d.viewOnce && !isMine && openedByMe) {
@@ -1215,6 +1288,8 @@
             if (selectedMsgId !== msgId) return;
             const actions = document.createElement("div"); actions.className = "msg-actions";
             MSG_REACTIONS.forEach((emoji) => { const b = document.createElement("button"); b.type = "button"; b.textContent = emoji; b.addEventListener("click", async () => { const cur = Array.isArray(rx[emoji]) ? rx[emoji] : []; await updateDoc(doc(colRef, msgId), { [`reactions.${emoji}`]: cur.includes(currentProfile.uid) ? cur.filter((u) => u !== currentProfile.uid) : [...cur, currentProfile.uid] }); }); actions.appendChild(b); });
+            const rep = document.createElement("button"); rep.type = "button"; rep.textContent = "Reply"; rep.addEventListener("click", () => setReplyTarget({ id: msgId, ...d })); actions.appendChild(rep);
+            if (d.text) { const cp = document.createElement("button"); cp.type = "button"; cp.textContent = "Copy"; cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(d.text); } catch {} showToast("Copied"); }); actions.appendChild(cp); }
             const fwd = document.createElement("button"); fwd.type = "button"; fwd.textContent = "Forward"; fwd.addEventListener("click", () => openForwardModal(d)); actions.appendChild(fwd);
             if (isMine || admin) {
               if (isMine) { const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit"; ed.addEventListener("click", async () => { const u = prompt("Edit:", d.text || ""); if (u?.trim()) await updateDoc(doc(colRef, msgId), { text: u.trim(), edited: true }); }); actions.appendChild(ed); }
@@ -1348,7 +1423,8 @@
     $("composerForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!currentProfile || !activeThread) return;
       const text = $("messageInput").value.trim(); if (!text && !pendingChatFile) return;
-      $("messageInput").value = ""; $("mentionPopover").classList.add("hidden");
+      const replyPayload = replyToMsg ? { ...replyToMsg } : null;
+      $("messageInput").value = ""; $("mentionPopover").classList.add("hidden"); setReplyTarget(null);
       let mediaUrl = "", mediaType = "", fileName = "";
       const isVO = viewOnceEnabled && Boolean(pendingChatFile);
       if (activeThread.kind === "group") {
@@ -1356,7 +1432,7 @@
         if (g.onlyAdminsMsg && !isGroupAdmin(g)) return showToast("Only admins can message");
         if (pendingChatFile) { const up = await uploadToCloudinary(pendingChatFile, `groups/${activeThread.id}`); mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName; pendingChatFile = null; viewOnceEnabled = false; updateChatAttachPill(); }
         const preview = isVO ? `① ${mediaType === "audio" ? "Voice" : mediaType === "video" ? "Video" : "Photo"}` : `${currentProfile.displayName}: ${text || (mediaType === "audio" ? "🎙 Voice note" : `📎 ${fileName || mediaType}`)}`;
-        await addDoc(collection(db, "communities", activeThread.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], reactions: {}, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "communities", activeThread.id, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.displayName, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], replyTo: replyPayload, reactions: {}, createdAt: serverTimestamp() });
         const unreadPatch = {}; (g.members || []).forEach((uid) => { if (uid !== currentProfile.uid) unreadPatch[`unreadBy.${uid}`] = increment(1); });
         await updateDoc(doc(db, "communities", activeThread.id), { lastMessage: preview, updatedAt: serverTimestamp(), typing: { [currentProfile.uid]: false }, ...unreadPatch });
       } else {
@@ -1364,7 +1440,7 @@
         if (pendingChatFile) { const up = await uploadToCloudinary(pendingChatFile, `chats/${room}`); mediaUrl = up.url; mediaType = pendingChatFile.type.startsWith("audio/") ? "audio" : up.resourceType; fileName = up.fileName; pendingChatFile = null; viewOnceEnabled = false; updateChatAttachPill(); }
         const sec = Number(chatSettingsMap.get(room) ?? getAppSettings().defaultDisappearSec ?? 0);
         const preview = isVO ? `① ${mediaType === "audio" ? "Voice" : mediaType === "video" ? "Video" : "Photo"}` : (text || (mediaType === "audio" ? "🎙 Voice note" : `📎 ${fileName || mediaType}`));
-        await addDoc(collection(db, "chats", room, "messages"), { senderId: currentProfile.uid, receiverId: activeThread.peerUid, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], reactions: {}, seen: false, edited: false, expiresAt: sec > 0 ? Timestamp.fromMillis(Date.now() + sec * 1000) : null, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "chats", room, "messages"), { senderId: currentProfile.uid, receiverId: activeThread.peerUid, text, mediaUrl, mediaType, fileName, viewOnce: isVO, openedBy: [], replyTo: replyPayload, reactions: {}, seen: false, edited: false, expiresAt: sec > 0 ? Timestamp.fromMillis(Date.now() + sec * 1000) : null, createdAt: serverTimestamp() });
         await setDoc(doc(db, "users", currentProfile.uid, "threads", activeThread.peerUid), { peerName: activeThread.name, peerPhotoUrl: activeThread.photoUrl || "", peerTalkId: activeThread.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: 0, updatedAt: serverTimestamp() }, { merge: true });
         await setDoc(doc(db, "users", activeThread.peerUid, "threads", currentProfile.uid), { peerName: currentProfile.displayName, peerPhotoUrl: currentProfile.photoUrl || "", peerTalkId: currentProfile.talkId, lastMessage: preview, lastSenderId: currentProfile.uid, unread: increment(1), updatedAt: serverTimestamp() }, { merge: true });
         await setDoc(doc(db, "chats", room), { typing: { [currentProfile.uid]: false } }, { merge: true }).catch(() => {});
@@ -1464,7 +1540,7 @@
     $("closeChatSettingsBtn").addEventListener("click", () => $("chatSettingsModal").classList.add("hidden"));
     $("chatDisappearSelect").addEventListener("change", async () => { if (currentProfile && activeThread?.kind === "dm") await setDoc(doc(db, "chats", roomIdFor(currentProfile.uid, activeThread.peerUid)), { disappearSec: Number($("chatDisappearSelect").value || 0) }, { merge: true }); });
     $("deleteChatBtn").addEventListener("click", async () => { if (!currentProfile || activeThread?.kind !== "dm") return; const peerUid = activeThread.peerUid; $("chatSettingsModal").classList.add("hidden"); $("backToInboxBtn").click(); await deleteDoc(doc(db, "users", currentProfile.uid, "threads", peerUid)).catch(() => {}); showToast("Chat deleted"); });
-    $("backToInboxBtn").addEventListener("click", () => { if (activeAudio) activeAudio.pause(); [unsubMsgs, unsubChatMeta].forEach((u) => u && u()); activeThread = null; activeColRef = null; $("threadWrap").classList.add("hidden"); $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("inboxWrap").classList.remove("hidden"); $("dock").classList.remove("hidden"); });
+    $("backToInboxBtn").addEventListener("click", () => { if (activeAudio) activeAudio.pause(); [unsubMsgs, unsubChatMeta, unsubPeerPresence].forEach((u) => u && u()); activeThread = null; activeColRef = null; setReplyTarget(null); $("threadWrap").classList.add("hidden"); $("topbar").classList.remove("hidden"); $("appView").classList.remove("in-thread"); $("inboxWrap").classList.remove("hidden"); $("dock").classList.remove("hidden"); });
 
     $("notFoundCloseBtn").addEventListener("click", () => $("notFoundModal").classList.add("hidden"));
     $("notFoundRetryBtn").addEventListener("click", () => { $("notFoundModal").classList.add("hidden"); $("lookupInput").focus(); });
@@ -1472,19 +1548,27 @@
 
     $("openChatBtn").addEventListener("click", async () => { const tid = $("lookupInput").value.trim().toUpperCase(); if (!tid || tid === currentProfile.talkId) return; const snap = await getDocs(query(collection(db, "users"), where("talkId", "==", tid))); if (snap.empty) { $("notFoundDesc").textContent = `No user matches ${tid}. Double-check the digits or share your own Talk ID (${currentProfile.talkId}).`; $("notFoundModal").classList.remove("hidden"); return; } $("lookupInput").value = ""; await openDmThread(snap.docs[0].data()); });
     $("copyIdBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(currentProfile.talkId); } catch {} showToast("Copied"); });
+    $("shareIdBtn").addEventListener("click", async () => {
+      if (!currentProfile) return;
+      const msg = `Add me on TALK MORE using my Talk ID: ${currentProfile.talkId}`;
+      if (navigator.share) { try { await navigator.share({ title: "TALK MORE", text: msg }); return; } catch {} }
+      try { await navigator.clipboard.writeText(msg); } catch {}
+      showToast("Talk ID copied");
+    });
 
     $("authToggleBtn").addEventListener("click", () => { isSignUp = !isSignUp; $("nameInput").classList.toggle("hidden", !isSignUp); $("authSubmitBtn").textContent = isSignUp ? "Sign Up" : "Sign In"; });
-    $("authSubmitBtn").addEventListener("click", async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value, name = $("nameInput").value.trim() || "Talker"; if (!email || pass.length < 6) return; try { if (isSignUp) { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, email: email.toLowerCase(), displayName: name, photoUrl: "", talkId: makeTalkId(), createdAt: serverTimestamp() }); await sendEmailVerification(cred.user); } else { await signInWithEmailAndPassword(auth, email, pass); } rememberAccount(email, pass, name); } catch (e) { $("authStatus").classList.remove("hidden"); $("authStatus").textContent = e?.message || "Auth failed."; } });
+    $("authSubmitBtn").addEventListener("click", async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value, name = $("nameInput").value.trim() || "Talker"; if (!email || pass.length < 6) return; try { if (isSignUp) { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, email: email.toLowerCase(), displayName: name, username: "", bio: "", photoUrl: "", talkId: makeTalkId(), online: true, lastSeen: serverTimestamp(), createdAt: serverTimestamp() }); await sendEmailVerification(cred.user); } else { await signInWithEmailAndPassword(auth, email, pass); } rememberAccount(email, pass, name); } catch (e) { $("authStatus").classList.remove("hidden"); $("authStatus").textContent = e?.message || "Auth failed."; } });
 
     onAuthStateChanged(auth, async (user) => {
       renderAccountsList();
-      if (!user) { [unsubMsgs, unsubThreads, unsubGroups, unsubCallLogs, unsubEchoes, unsubChatMeta, unsubIncoming, unsubChannels, unsubChannelPosts].forEach((u) => u && u()); endCall(false); stopRingtone(); currentProfile = null; $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("settingsScreen").classList.add("hidden"); $("dock").classList.add("hidden"); return; }
+      if (!user) { [unsubMsgs, unsubThreads, unsubGroups, unsubCallLogs, unsubEchoes, unsubChatMeta, unsubPeerPresence, unsubIncoming, unsubChannels, unsubChannelPosts].forEach((u) => u && u()); endCall(false); stopRingtone(); currentProfile = null; $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("settingsScreen").classList.add("hidden"); $("dock").classList.add("hidden"); return; }
       const ref = doc(db, "users", user.uid), snap = await getDoc(ref);
-      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, email: user.email || "", displayName: "Talker", photoUrl: "", talkId: makeTalkId() };
-      if (!snap.exists()) await setDoc(ref, { ...currentProfile, createdAt: serverTimestamp() });
+      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, email: user.email || "", displayName: "Talker", username: "", bio: "", photoUrl: "", talkId: makeTalkId() };
+      if (!snap.exists()) await setDoc(ref, { ...currentProfile, online: true, lastSeen: serverTimestamp(), createdAt: serverTimestamp() });
       usersCache.set(user.uid, currentProfile);
-      $("userNameLabel").textContent = currentProfile.displayName; $("myTalkId").textContent = currentProfile.talkId; refreshProfileAvatars();
+      $("myTalkId").textContent = currentProfile.talkId; refreshProfileAvatars();
       $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("dock").classList.remove("hidden");
+      updatePresence(true);
       subscribeInbox(user.uid); subscribeIncomingCalls(user.uid); subscribeChannels();
       unsubEchoes = onSnapshot(query(collection(db, "echoes"), orderBy("createdAt", "desc")), (s) => { allEchoes = []; s.forEach((d) => allEchoes.push({ id: d.id, ...d.data() })); renderEchoesUI(); });
     });
